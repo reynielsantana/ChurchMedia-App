@@ -1,0 +1,120 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import type {
+  AppData,
+  AsioInfo,
+  BibleCatalogEntry,
+  BibleModule,
+  LiveState,
+  PickedMedia,
+  PresentationImport,
+  RemoteInfo,
+  ScreenConfig,
+  ScreensInfo,
+  WindowKind,
+} from '../shared/types'
+
+export interface ElectronApi {
+  getWindowKind: () => WindowKind
+  liveGet: (screenId?: string) => Promise<LiveState>
+  liveSet: (patch: Partial<LiveState>) => Promise<LiveState>
+  onLive: (callback: (state: LiveState) => void) => () => void
+  storeGet: () => Promise<AppData | null>
+  storeSet: (data: AppData) => Promise<void>
+  mediaPick: (kind: 'image' | 'video' | 'audio' | 'any') => Promise<PickedMedia | null>
+  mediaPickMany: (kind: 'image' | 'video' | 'audio' | 'any') => Promise<PickedMedia[] | null>
+  presentationImport: () => Promise<PresentationImport | null>
+  biblePick: () => Promise<BibleModule | null>
+  bibleCatalog: () => Promise<BibleCatalogEntry[]>
+  bibleBundled: () => Promise<BibleModule | null>
+  bibleBundledById: (id: string) => Promise<BibleModule | null>
+  displayList: () => Promise<Array<{ index: number; id: number; label: string; primary: boolean; width: number; height: number }>>
+  moveOutputToDisplay: (index: number) => Promise<boolean>
+  moveStageToDisplay: (index: number) => Promise<boolean>
+  fullscreen: (value: boolean) => Promise<void>
+  moveOutputToSecondary: () => Promise<boolean>
+  showOutput: () => Promise<void>
+  hideOutput: () => Promise<void>
+  stageShow: () => Promise<boolean>
+  setTransparent: (value: boolean) => Promise<void>
+  exportPackage: () => Promise<void>
+  importPackage: () => Promise<AppData | null>
+  remoteInfo: () => Promise<RemoteInfo>
+  remoteSetEnabled: (value: boolean) => Promise<RemoteInfo>
+  multitrackSyncTest: (input: { url?: string; token?: string }) => Promise<{ ok: boolean; error?: string; receive?: boolean; tokenRequired?: boolean }>
+  multitrackSendCue: (input: { url?: string; token?: string; cue?: unknown }) => Promise<{ ok: boolean; error?: string; revision?: number }>
+  asioInfo: () => Promise<AsioInfo>
+  asioOpenPanel: () => Promise<boolean>
+  screensList: () => Promise<ScreensInfo>
+  screensSave: (screens: ScreenConfig[]) => Promise<ScreensInfo>
+  screensOpen: (id: string) => Promise<ScreensInfo>
+  screensClose: (id: string) => Promise<ScreensInfo>
+  screensMove: (id: string, displayId: number | null) => Promise<ScreensInfo>
+  screensRefresh: () => Promise<ScreensInfo>
+  onScreens: (callback: (info: ScreensInfo) => void) => () => void
+  openExternal: (url: string) => Promise<boolean>
+  textCurrentFile: () => Promise<string | null>
+  textPickFile: () => Promise<string | null>
+  textClearFile: () => Promise<string | null>
+}
+
+const api: ElectronApi = {
+  getWindowKind: () => {
+    const kind = new URLSearchParams(window.location.search).get('window')
+    if (kind === 'output' || kind === 'stage') return kind
+    return 'control'
+  },
+
+  liveGet: (screenId) => ipcRenderer.invoke('live:get', screenId),
+  liveSet: (patch) => ipcRenderer.invoke('live:set', patch),
+  onLive: (callback) => {
+    const listener = (_event: unknown, state: LiveState) => callback(state)
+    ipcRenderer.on('live:changed', listener)
+    return () => ipcRenderer.removeListener('live:changed', listener)
+  },
+
+  storeGet: () => ipcRenderer.invoke('store:get'),
+  storeSet: (data) => ipcRenderer.invoke('store:set', data),
+  mediaPick: (kind) => ipcRenderer.invoke('media:pick', kind),
+  mediaPickMany: (kind) => ipcRenderer.invoke('media:pickMany', kind),
+  presentationImport: () => ipcRenderer.invoke('presentation:import'),
+  biblePick: () => ipcRenderer.invoke('bible:pick'),
+  bibleCatalog: () => ipcRenderer.invoke('bible:catalog'),
+  bibleBundled: () => ipcRenderer.invoke('bible:bundled'),
+  bibleBundledById: (id) => ipcRenderer.invoke('bible:bundledById', id),
+  displayList: () => ipcRenderer.invoke('display:list'),
+  moveOutputToDisplay: (index) => ipcRenderer.invoke('display:moveOutput', index),
+  moveStageToDisplay: (index) => ipcRenderer.invoke('display:moveStage', index),
+
+  fullscreen: (value) => ipcRenderer.invoke('output:fullscreen', value),
+  moveOutputToSecondary: () => ipcRenderer.invoke('output:toSecondary'),
+  showOutput: () => ipcRenderer.invoke('output:show'),
+  hideOutput: () => ipcRenderer.invoke('output:hide'),
+  stageShow: () => ipcRenderer.invoke('stage:show'),
+  setTransparent: (value) => ipcRenderer.invoke('output:transparent', value),
+
+  exportPackage: () => ipcRenderer.invoke('app:export'),
+  importPackage: () => ipcRenderer.invoke('app:import'),
+  remoteInfo: () => ipcRenderer.invoke('remote:info'),
+  remoteSetEnabled: (value) => ipcRenderer.invoke('remote:setEnabled', value),
+  multitrackSyncTest: (input) => ipcRenderer.invoke('multitrack:syncTest', input),
+  multitrackSendCue: (input) => ipcRenderer.invoke('multitrack:sendCue', input),
+  asioInfo: () => ipcRenderer.invoke('asio:info'),
+  asioOpenPanel: () => ipcRenderer.invoke('asio:openPanel'),
+  screensList: () => ipcRenderer.invoke('screens:list'),
+  screensSave: (screens) => ipcRenderer.invoke('screens:save', screens),
+  screensOpen: (id) => ipcRenderer.invoke('screens:open', id),
+  screensClose: (id) => ipcRenderer.invoke('screens:close', id),
+  screensMove: (id, displayId) => ipcRenderer.invoke('screens:move', id, displayId),
+  screensRefresh: () => ipcRenderer.invoke('screens:refresh'),
+  onScreens: (callback) => {
+    const listener = (_event: unknown, info: ScreensInfo) => callback(info)
+    ipcRenderer.on('screens:changed', listener)
+    return () => ipcRenderer.removeListener('screens:changed', listener)
+  },
+  openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
+  textCurrentFile: () => ipcRenderer.invoke('text:currentFile'),
+  textPickFile: () => ipcRenderer.invoke('text:pickFile'),
+  textClearFile: () => ipcRenderer.invoke('text:clearFile'),
+}
+
+contextBridge.exposeInMainWorld('electronAPI', api)

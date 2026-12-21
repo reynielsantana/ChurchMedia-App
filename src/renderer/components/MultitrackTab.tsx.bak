@@ -1,0 +1,1201 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Crosshair,
+  FolderOpen,
+  ListMusic,
+  Music2,
+  Pause,
+  Play,
+  Plus,
+  RefreshCw,
+  Square,
+  Trash2,
+  Upload,
+  Wand2,
+  Wifi,
+} from 'lucide-react'
+import { packSong } from '../../shared/slides'
+import type { LyricCue, MultitrackCue, MultitrackLink, MultitrackProject, MultitrackRole, MultitrackShow, MultitrackStem, Slide } from '../../shared/types'
+import { uid } from '../../shared/utils'
+import { useApp } from '../context/AppContext'
+import { computeOnsets, computePeaks, MultitrackEngine, snapToOnset } from '../multitrack/engine'
+import { Btn, cx, Field, inputClass } from './ui'
+
+interface Props {
+  onSend: (slide: Slide) => void
+}
+
+const DEFAULT_MULTITRACK_LINK: MultitrackLink = { enabled: false, url: '', token: '', localProjection: true }
+
+interface CueLike {
+  lineIndex: number
+  text: string
+  sectionLabel: string
+  startMs: number
+}
+
+const ROLE: Record<MultitrackRole, { label: string; className: string }> = {
+  music: { label: 'Música', className: 'bg-sky-500/15 text-sky-300' },
+  vocals: { label: 'Voz', className: 'bg-emerald-500/15 text-emerald-300' },
+  click: { label: 'Click', className: 'bg-amber-500/15 text-amber-300' },
+  guide: { label: 'Guía', className: 'bg-fuchsia-500/15 text-fuchsia-300' },
+  other: { label: 'Otro', className: 'bg-slate-500/15 text-slate-300' },
+}
+
+function guessRole(name: string): MultitrackRole {
+  if (/click|metr[oó]nomo|metronome/i.test(name)) return 'click'
+  if (/gu[ií]a|guide|referencia/i.test(name)) return 'guide'
+  if (/voz|vocal|lead|coro|voice/i.test(name)) return 'vocals'
+  if (/bater|drum|bajo|bass|guitar|guitarra|piano|keys|teclado|pad|synth/i.test(name)) return 'music'
+  return 'other'
+}
+
+function formatTime(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) ms = 0
+  const total = Math.floor(ms / 1000)
+  const minutes = Math.floor(total / 60)
+  const seconds = total % 60
+  const tenths = Math.floor((ms % 1000) / 100)
+  return `${minutes}:${String(seconds).padStart(2, '0')}.${tenths}`
+}
+
+function flattenSong(project: MultitrackProject, song: { sections: Array<{ label: string; lines: string[] }> }): LyricCue[] {
+  const cues: LyricCue[] = []
+  for (const section of song.sections) {
+    for (const raw of section.lines) {
+      const text = raw.trim()
+      if (!text) continue
+      cues.push({
+        id: uid('cue-'),
+        lineIndex: cues.length,
+        text,
+        sectionLabel: section.label,
+        startMs: project.cues[cues.length]?.startMs ?? -1,
+      })
+    }
+  }
+  return cues
+}
+
+export function MultitrackTab({ onSend }: Props) {
+  const { data, setData } = useApp()
+
+  const [selectedId, setSelectedId] = useState<string | null>(data.multitracks[0]?.id ?? null)
+  const project = data.multitracks.find((item) => item.id === selectedId) ?? data.multitracks[0] ?? null
+  const song = project?.songId ? data.songs.find((item) => item.id === project.songId) ?? null : null
+
+  const remote = project?.remote ?? DEFAULT_MULTITRACK_LINK
+
+  const engineRef = useRef<MultitrackEngine | null>(null)
+  const stemsKey = project?.stems.map((stem) => stem.url).join('|') ?? ''
+
+  const [remoteStatus, setRemoteStatus] = useState<{ ok: boolean; message: string } | null>(null)
+  const [testingRemote, setTestingRemote] = useState(false)
+
+  const setRemote = useCallback(
+    (patch: Partial<MultitrackLink>) => {
+      if (!project) return
+      setData((current) => ({
+        ...current,
+        multitracks: current.multitracks.map((item) =>
+          item.id === project.id
+            ? { ...item, ...patch, updatedAt: Date.now(), remote: { ...(item.remote ?? DEFAULT_MULTITRACK_LINK), ...patch } }
+            : item,
+        ),
+      }))
+    },
+    [project, setData],
+  )
+
+  const testRemote = useCallback(async () => {
+    const url = (project?.remote?.url ?? '').trim()
+    if (!url) {
+      setRemoteStatus({ ok: false, message: 'Pega la URL de la cabina antes de probar.' })
+      return
+    }
+    if (!window.electronAPI) {
+      setRemoteStatus({ ok: false, message: 'Solo en la aplicación de escritorio.' })
+      return
+    }
+    setTestingRemote(true)
+    const result = await window.electronAPI.multitrackSyncTest({ url, token: project?.remote?.token ?? '' })
+    setTestingRemote(false)
+    if (result?.ok) {
+      setRemoteStatus({
+        ok: true,
+        message: `Conectado · recibir: ${result.receive} · token: ${result.tokenRequired ? 'requerido' : 'abierto'}`,
+      })
+    } else {
+      setRemoteStatus({ ok: false, message: `Sin respuesta: ${result?.error ?? 'error de red'}` })
+    }
+  }, [project?.remote?.url, project?.remote?.token])
+
+  const sendCueToCabina = useCallback(
+    async (cue: CueLike, slide?: Slide): Promise<{ ok?: boolean; error?: string }> => {
+      const link = remote
+      if (!link || !link.enabled || !link.url.trim()) return { ok: false, error: 'Desactivado o sin URL' }
+      if (!window.electronAPI) return { ok: false, error: 'Sin Electron' }
+      const payload: MultitrackCue = {
+        projectId: project?.id ?? '',
+        projectName: project?.name ?? '',
+        songId: project?.songId,
+        songTitle: song?.title ?? project?.name ?? '',
+        lineIndex: cue.lineIndex,
+        text: cue.text,
+        sectionLabel: cue.sectionLabel,
+        positionMs: cue.startMs,
+        playing: true,
+        slide,
+      }
+      const result = await window.electronAPI.multitrackSendCue({ url: link.url, token: link.token, cue: payload })
+      if (result?.ok) return { ok: true }
+      return { ok: false, error: result?.error ?? 'error de red' }
+    },
+    [remote, project, song],
+  )
+
+
+  const [loading, setLoading] = useState(false)
+  const [progress, setProgress] = useState({ loaded: 0, total: 0, name: '' })
+  const [loadedKey, setLoadedKey] = useState('')
+  const [playing, setPlaying] = useState(false)
+  const [positionMs, setPositionMs] = useState(0)
+  const [durationMs, setDurationMs] = useState(0)
+  const [peaks, setPeaks] = useState<Float32Array | null>(null)
+  const [onsets, setOnsets] = useState<number[]>([])
+  const [refStemId, setRefStemId] = useState('')
+  const [memoryMb, setMemoryMb] = useState(0)
+  const [meterLevel, setMeterLevel] = useState(0)
+  const [trackLevels, setTrackLevels] = useState<Record<string, number>>({})
+  const [showId, setShowId] = useState<string | null>(null)
+  const [playingProjectId, setPlayingProjectId] = useState<string | null>(null)
+  const pendingPlayAfterLoadRef = useRef<string | null>(null)
+  const [syncMode, setSyncMode] = useState(false)
+  const [syncIndex, setSyncIndex] = useState(0)
+  const [autoAdvance, setAutoAdvance] = useState(true)
+  const [status, setStatus] = useState('')
+  const [newSongId, setNewSongId] = useState(data.songs[0]?.id ?? '')
+  const [memoryMb, setMemoryMb] = useState(0)
+  const showConsole = consoleMode === 'console'
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const lyricsRef = useRef<HTMLDivElement | null>(null)
+  const lastSentRef = useRef(-1)
+
+  const built = useMemo(() => {
+    const map: number[] = []
+    const slides = song ? packSong(song, data.settings, (_line, index) => map.push(index)) : []
+    return { slides, map }
+  }, [song, data.settings])
+
+  const patchProject = useCallback(
+    (patch: Partial<MultitrackProject>) => {
+      if (!project) return
+      setData((current) => ({
+        ...current,
+        multitracks: current.multitracks.map((item) =>
+          item.id === project.id ? { ...item, ...patch, updatedAt: Date.now() } : item,
+        ),
+      }))
+    },
+    [project, setData],
+  )
+
+  const createShow = () => {
+    const proj = data.multitracks.find((p) => p.id === selectedId) ?? data.multitracks[0] ?? null
+    if (!proj) return
+    const show: MultitrackShow = { id: uid('show-'), name: proj.name, projectIds: [proj.id], autoAdvance: true, endPauseSec: 0 }
+    setData((current) => ({ ...current, multitrackShows: [show, ...current.multitrackShows] }))
+    setShowId(show.id)
+  }
+
+  const removeShow = (showId: string) => {
+    setData((current) => ({ ...current, multitrackShows: current.multitrackShows.filter((s) => s.id !== showId) }))
+  }
+
+  const addProjectToShow = (showId: string) => {
+    const show = data.multitrackShows.find((s) => s.id === showId)
+    if (!show) return
+    const available = data.multitracks.filter((p) => !show.projectIds.includes(p.id))
+    if (!available.length) return
+    const pid = available[0].id
+    setData((current) => ({ ...current, multitrackShows: current.multitrackShows.map((s) => (s.id === showId ? { ...s, projectIds: [...s.projectIds, pid] } : s)) }))
+  }
+
+  const removeProjectFromShow = (showId: string, pid: string) => {
+    setData((current) => ({ ...current, multitrackShows: current.multitrackShows.map((s) => (s.id === showId ? { ...s, projectIds: s.projectIds.filter((id) => id !== pid) } : s)) }))
+  }
+
+  const moveProjectInShow = (showId: string, from: number, to: number) => {
+    setData((current) => ({
+      ...current,
+      multitrackShows: current.multitrackShows.map((s) => {
+        if (s.id !== showId) return s
+        const ids = [...s.projectIds]
+        const [item] = ids.splice(from, 1)
+        ids.splice(to, 0, item)
+        return { ...s, projectIds: ids }
+      }),
+    }))
+  }
+
+  /* ----------------------------- carga de audio ---------------------------- */
+
+  useEffect(() => {
+    const engine = new MultitrackEngine()
+    engineRef.current = engine
+    setPlaying(false)
+    setPositionMs(0)
+    setPeaks(null)
+    setOnsets([])
+    setLoadedKey('')
+
+    if (!project || !project.stems.length) {
+      setDurationMs(0)
+      setLoading(false)
+      return () => {
+        engine.dispose()
+        engineRef.current = null
+      }
+    }
+
+    let cancelled = false
+    setLoading(true)
+    setStatus('')
+    setProgress({ loaded: 0, total: project.stems.length, name: '' })
+
+    engine
+      .load(project.stems, (value) => {
+        if (!cancelled) setProgress(value)
+      })
+      .then(() => {
+        if (cancelled) return
+        const buffers = engine.getBuffers()
+        setDurationMs(engine.durationMs)
+        setPeaks(computePeaks(buffers))
+        setMemoryMb(Math.round(buffers.reduce((sum, buffer) => sum + buffer.length * buffer.numberOfChannels * 4, 0) / 1024 / 1024))
+        setLoadedKey(stemsKey)
+        setLoading(false)
+        if (pendingPlayAfterLoadRef.current === project.id) {
+          pendingPlayAfterLoadRef.current = null
+          if (project.stems.length) {
+            engine.play()
+            setPlaying(true)
+            setPlayingProjectId(project.id)
+          }
+        }
+        if (project.durationMs !== engine.durationMs) patchProject({ durationMs: engine.durationMs })
+      })
+      .catch((error) => {
+        if (cancelled) return
+        setLoading(false)
+        setStatus(`No se pudieron cargar los stems: ${String(error)}`)
+      })
+
+    return () => {
+      cancelled = true
+      engine.dispose()
+      engineRef.current = null
+    }
+    // El proyecto cambia de identidad al editar; solo recargamos si cambian los stems.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project?.id, stemsKey])
+
+  // Pista de referencia para detectar inicios de voz.
+  useEffect(() => {
+    if (!project) {
+      setRefStemId('')
+      return
+    }
+    const preferred =
+      project.stems.find((stem) => stem.id === refStemId) ??
+      project.stems.find((stem) => stem.role === 'vocals') ??
+      project.stems.find((stem) => !/click|metr[oó]nomo/i.test(stem.name)) ??
+      project.stems[0]
+    setRefStemId(preferred?.id ?? '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project?.id, stemsKey])
+
+  useEffect(() => {
+    const engine = engineRef.current
+    if (!engine || !loadedKey || !refStemId) {
+      setOnsets([])
+      return
+    }
+    const buffer = engine.getBuffer(refStemId)
+    setOnsets(buffer ? computeOnsets([buffer]) : [])
+  }, [loadedKey, refStemId])
+
+  /* ------------------------------- mezcla --------------------------------- */
+
+  useEffect(() => {
+    if (project) engineRef.current?.applyMix(project.stems)
+  }, [project?.stems, loadedKey])
+
+  useEffect(() => {
+    if (project) engineRef.current?.setMaster(project.masterGain)
+  }, [project?.masterGain, loadedKey])
+
+  useEffect(() => {
+    if (project) engineRef.current?.setClick(project.clickEnabled, project.clickVolume, project.bpm)
+  }, [project?.clickEnabled, project?.clickVolume, project?.bpm, loadedKey])
+
+  /* ------------------------------ transporte ------------------------------- */
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => {
+      const engine = engineRef.current
+      if (!engine) return
+      const position = engine.getPositionMs()
+      setPositionMs(position)
+      setMeterLevel(engine.getLevel())
+      const levels: Record<string, number> = {}
+      const activeProject = project
+      if (activeProject?.stems.length) {
+        for (const stem of activeProject.stems) levels[stem.id] = engine.getLevelFor(stem.id)
+      }
+      setTrackLevels(levels)
+      if (position >= engine.durationMs - 20) {
+        engine.pause()
+        setPlaying(false)
+        setPositionMs(engine.durationMs)
+        handleSongEndRef.current()
+      }
+    }, 50)
+    return () => window.clearInterval(timer)
+  }, [playing, project])
+
+  const handleSongEnd = useCallback(() => {
+    const show = data.multitrackShows.find((item) => item.id === showId) ?? null
+    const currentId = playingProjectId ?? selectedId
+    if (!show) return
+    const index = show.projectIds.indexOf(currentId ?? '')
+    const nextId = index >= 0 && index + 1 < show.projectIds.length ? show.projectIds[index + 1] : null
+    if (!nextId) return
+    const advance = () => {
+      lastSentRef.current = -1
+      remoteSyncRef.current = { index: -1, failed: false }
+      setSelectedId(nextId)
+      pendingPlayAfterLoadRef.current = nextId
+      setPlaying(true)
+      setPlayingProjectId(nextId)
+    }
+    if (show.endPauseSec > 0) {
+      engineRef.current?.pause()
+      setPlaying(false)
+      window.setTimeout(advance, show.endPauseSec * 1000)
+    } else {
+      advance()
+    }
+  }, [data.multitrackShows, showId, playingProjectId, selectedId])
+
+  const handleSongEndRef = useRef<() => void>(() => {})
+  useEffect(() => {
+    handleSongEndRef.current = handleSongEnd
+  }, [handleSongEnd])
+
+  const togglePlay = useCallback(() => {
+    const engine = engineRef.current
+    if (!engine || !project?.stems.length) return
+    if (engine.isPlaying) {
+      engine.pause()
+      setPlaying(false)
+      setPositionMs(engine.getPositionMs())
+      return
+    }
+    const from = positionMs >= engine.durationMs - 50 ? 0 : positionMs
+    engine.play(from)
+    setPlaying(true)
+    setPlayingProjectId(project.id)
+    lastSentRef.current = -1
+  }, [project, positionMs])
+
+  const stop = useCallback(() => {
+    engineRef.current?.stop()
+    setPlaying(false)
+    setPositionMs(0)
+    lastSentRef.current = -1
+  }, [])
+
+  const seek = useCallback((ms: number) => {
+    const engine = engineRef.current
+    if (!engine) return
+    engine.seek(ms)
+    setPositionMs(Math.max(0, Math.min(engine.durationMs, ms)))
+    lastSentRef.current = -1
+  }, [])
+
+  /* --------------------------- avance automático --------------------------- */
+
+  const activeIndex = useMemo(() => {
+    if (!project) return -1
+    if (syncMode) return syncIndex
+    const time = positionMs + project.offsetMs
+    let index = -1
+    for (let i = 0; i < project.cues.length; i++) {
+      const cue = project.cues[i]
+      if (cue.startMs >= 0 && cue.startMs <= time) index = i
+      else if (cue.startMs > time) break
+    }
+    return index
+  }, [project, syncMode, syncIndex, positionMs])
+
+  useEffect(() => {
+    if (!autoAdvance || syncMode || !playing || !project) return
+    const cue = activeIndex >= 0 ? project.cues[activeIndex] : null
+    if (!cue) return
+    const slideIndex = built.map[cue.lineIndex] ?? -1
+    if (slideIndex < 0 || slideIndex === lastSentRef.current) return
+    lastSentRef.current = slideIndex
+    onSend(built.slides[slideIndex])
+  }, [activeIndex, autoAdvance, syncMode, playing, project, built, onSend])
+
+  /* ------------------------- envío a la cabina ------------------------------ */
+
+  const remoteSyncRef = useRef<{ index: number; failed: boolean }>({ index: -1, failed: false })
+
+  useEffect(() => {
+    const link = project?.remote
+    if (!link || !link.enabled || !window.electronAPI) return
+    if (activeIndex < 0) return
+    const cue = project.cues[activeIndex]
+    if (!cue) return
+    const changed = remoteSyncRef.current.index !== activeIndex || remoteSyncRef.current.failed
+    if (!changed) return
+    remoteSyncRef.current = { index: activeIndex, failed: false }
+    const slideIndex = built.map[cue.lineIndex] ?? -1
+    const slide = slideIndex >= 0 ? built.slides[slideIndex] : undefined
+    void sendCueToCabina(cue, slide).then((result) => {
+      if (result.ok) {
+        setRemoteStatus({ ok: true, message: `Cabina: línea ${cue.lineIndex + 1}/${project.cues.length}` })
+        return
+      }
+      remoteSyncRef.current = { index: activeIndex, failed: true }
+      setStatus(`Cabina: no se pudo enviar la línea (${result.error ?? 'error de red'})`)
+    })
+  }, [activeIndex, project, built, sendCueToCabina])
+
+  // Mantén visible la línea activa mientras se reproduce.
+  useEffect(() => {
+    if (activeIndex < 0 || !lyricsRef.current) return
+    const node = lyricsRef.current.querySelector<HTMLElement>(`[data-cue="${activeIndex}"]`)
+    node?.scrollIntoView({ block: 'nearest' })
+  }, [activeIndex])
+
+  /* ------------------------------ sincronía -------------------------------- */
+
+  const markCue = useCallback(() => {
+    const engine = engineRef.current
+    if (!project || !engine) return
+    const raw = engine.getPositionMs()
+    const time = onsets.length ? snapToOnset(raw, onsets) : raw
+    const cues = project.cues.map((cue, index) => {
+      if (index === syncIndex) return { ...cue, startMs: time }
+      if (index === syncIndex - 1) return { ...cue, endMs: time }
+      return cue
+    })
+    patchProject({ cues })
+    const slideIndex = built.map[cues[syncIndex]?.lineIndex ?? -1] ?? -1
+    if (slideIndex >= 0) onSend(built.slides[slideIndex])
+    const markedCue = { ...cues[syncIndex], startMs: time, endMs: time }
+    const markedSlideIndex = built.map[markedCue.lineIndex] ?? -1
+    const markedSlide = markedSlideIndex >= 0 ? built.slides[markedSlideIndex] : undefined
+    if (project?.remote?.enabled && window.electronAPI) {
+      void sendCueToCabina(markedCue, markedSlide)
+    }
+    setSyncIndex((index) => Math.min(cues.length - 1, index + 1))
+  }, [project, onsets, syncIndex, patchProject, built, onSend, sendCueToCabina])
+
+  const startSync = useCallback(() => {
+    if (!project) return
+    setSyncMode(true)
+    setAutoAdvance(false)
+    const firstPending = project.cues.findIndex((cue) => cue.startMs < 0)
+    const index = firstPending >= 0 ? firstPending : 0
+    setSyncIndex(index)
+    seek(0)
+    setStatus('Pulsa Espacio al inicio de cada línea.')
+    const engine = engineRef.current
+    if (engine && !engine.isPlaying) {
+      engine.play(0)
+      setPlaying(true)
+    }
+  }, [project, seek])
+
+  const finishSync = useCallback(() => {
+    setSyncMode(false)
+    setAutoAdvance(true)
+    setStatus('Sincronización guardada.')
+  }, [])
+
+  const autoSnap = useCallback(() => {
+    if (!project || !onsets.length) return
+    patchProject({
+      cues: project.cues.map((cue) =>
+        cue.startMs < 0 ? cue : { ...cue, startMs: snapToOnset(cue.startMs, onsets) },
+      ),
+    })
+    setStatus('Tiempos ajustados a los inicios de voz.')
+  }, [project, onsets, patchProject])
+
+  const clearTimes = useCallback(() => {
+    if (!project) return
+    patchProject({ cues: project.cues.map((cue) => ({ ...cue, startMs: -1, endMs: undefined })) })
+    setSyncIndex(0)
+    setStatus('Tiempos borrados.')
+  }, [project, patchProject])
+
+  /* ------------------------------- acciones -------------------------------- */
+
+  const createProject = () => {
+    const source = data.songs.find((item) => item.id === newSongId) ?? null
+    const next: MultitrackProject = {
+      id: uid('mt-'),
+      name: source?.title ?? 'Nuevo multitrack',
+      songId: source?.id,
+      bpm: 120,
+      offsetMs: 0,
+      masterGain: 1,
+      clickEnabled: false,
+      clickVolume: 0.4,
+      stems: [],
+      cues: source
+        ? source.sections.flatMap((section) =>
+            section.lines
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((text) => ({
+                id: uid('cue-'),
+                lineIndex: 0,
+                text,
+                sectionLabel: section.label,
+                startMs: -1,
+              })),
+          )
+        : [],
+      durationMs: 0,
+      updatedAt: Date.now(),
+    }
+    next.cues = next.cues.map((cue, index) => ({ ...cue, lineIndex: index }))
+    next.remote = { ...DEFAULT_MULTITRACK_LINK, localProjection: true }
+    setData((current) => ({ ...current, multitracks: [next, ...current.multitracks] }))
+    setSelectedId(next.id)
+    setSyncIndex(0)
+    setStatus('Proyecto creado. Añade los stems.')
+  }
+
+  const removeProject = () => {
+    if (!project) return
+    engineRef.current?.dispose()
+    engineRef.current = null
+    const remaining = data.multitracks.filter((item) => item.id !== project.id)
+    setData((current) => ({ ...current, multitracks: remaining }))
+    setSelectedId(remaining[0]?.id ?? null)
+    setPlaying(false)
+    setPositionMs(0)
+    setDurationMs(0)
+    setPeaks(null)
+  }
+
+  const importStems = async () => {
+    if (!project || !window.electronAPI) return
+    const picked = await window.electronAPI.mediaPickMany('audio')
+    if (!picked?.length) return
+    const stems: MultitrackStem[] = picked.map((media) => ({
+      id: media.id,
+      name: media.name,
+      url: media.url,
+      gain: 1,
+      muted: false,
+      solo: false,
+      pan: 0,
+      role: guessRole(media.name),
+    }))
+    patchProject({ stems: [...project.stems, ...stems] })
+    setStatus(`${stems.length} pista(s) añadida(s).`)
+  }
+
+  const patchStem = (id: string, patch: Partial<MultitrackStem>) => {
+    if (!project) return
+    patchProject({
+      stems: project.stems.map((stem) => (stem.id === id ? { ...stem, ...patch } : stem)),
+    })
+  }
+
+  const removeStem = (id: string) => {
+    if (!project) return
+    patchProject({ stems: project.stems.filter((stem) => stem.id !== id) })
+  }
+
+  const relinkLyrics = () => {
+    if (!project || !song) return
+    patchProject({ cues: flattenSong(project, song) })
+    setStatus('Letra actualizada desde la canción.')
+  }
+
+  /* ------------------------------- atajos ---------------------------------- */
+
+  const handlers = useRef({ togglePlay, markCue, syncMode })
+  handlers.current = { togglePlay, markCue, syncMode }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      if (event.code === 'Space') {
+        event.preventDefault()
+        if (handlers.current.syncMode) handlers.current.markCue()
+        else handlers.current.togglePlay()
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        const engine = engineRef.current
+        if (engine) seek(engine.getPositionMs() - 5000)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        const engine = engineRef.current
+        if (engine) seek(engine.getPositionMs() + 5000)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [seek])
+
+  /* ------------------------------- waveform -------------------------------- */
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const context = canvas.getContext('2d')
+    if (!context) return
+    const width = (canvas.width = 1400)
+    const height = (canvas.height = 96)
+    context.clearRect(0, 0, width, height)
+    if (!peaks) return
+    context.fillStyle = 'rgba(45, 212, 191, 0.45)'
+    const middle = height / 2
+    for (let x = 0; x < width; x++) {
+      const value = peaks[Math.floor((x / width) * peaks.length)] ?? 0
+      const bar = Math.max(1, value * height * 0.92)
+      context.fillRect(x, middle - bar / 2, 1, bar)
+    }
+  }, [peaks])
+
+  const seekFromEvent = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!durationMs) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+    seek(ratio * durationMs)
+  }
+
+  const currentCue = project && syncMode ? project.cues[syncIndex] ?? null : null
+  const nextCue = project && syncMode ? project.cues[syncIndex + 1] ?? null : null
+
+  /* --------------------------------- render -------------------------------- */
+
+  return (
+    <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[240px_1fr]">
+      {/* Proyectos */}
+      <aside className="flex min-h-0 flex-col gap-2 border-b border-cab-700 bg-cab-900/40 p-2 lg:border-b-0 lg:border-r">
+        {/* Enlace de red con la cabina */}
+        <div className="rounded-lg border border-cab-700 bg-cab-900 p-2">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+              <Wifi size={11} className="text-accent-400" /> Enlace con la cabina
+            </span>
+            <span className={cx('h-1.5 w-1.5 rounded-full', remote.enabled ? (remoteStatus?.ok ? 'bg-emerald-400' : 'bg-amber-400') : 'bg-slate-600')} />
+          </div>
+          <label className="flex items-center gap-1.5 text-[10px] text-slate-300">
+            <input type="checkbox" className="accent-accent-500" checked={remote.enabled} onChange={(event) => setRemote({ enabled: event.target.checked })} />
+            Sincronizar letras con la cabina
+          </label>
+          <Field label="URL de la cabina">
+            <input
+              className={inputClass}
+              placeholder="http://192.168.1.10:8080"
+              value={remote.url}
+              onChange={(event) => setRemote({ url: event.target.value })}
+              disabled={!remote.enabled}
+            />
+          </Field>
+          <Field label="Token (cabina)">
+            <input
+              className={inputClass}
+              placeholder="Token opcional"
+              value={remote.token}
+              onChange={(event) => setRemote({ token: event.target.value })}
+              disabled={!remote.enabled}
+            />
+          </Field>
+          <Btn className="mt-1 h-8 w-full" variant="subtle" disabled={!remote.enabled || !remote.url.trim() || testingRemote} onClick={() => void testRemote()}>
+            <Wifi size={11} /> {testingRemote ? 'Probando…' : 'Probar conexión'}
+          </Btn>
+          {remoteStatus && <div className="mt-1 text-[9px] leading-relaxed text-slate-400">{remoteStatus.message}</div>}
+          <label className="mt-1 flex items-center gap-1.5 text-[10px] text-slate-300">
+            <input type="checkbox" className="accent-accent-500" checked={remote.localProjection} onChange={(event) => setRemote({ localProjection: event.target.checked })} />
+            Proyectar también en este equipo
+          </label>
+        </div>
+
+        {/* Shows / programa */}
+        <div className="rounded-lg border border-cab-700 bg-cab-900 p-2">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+              <ListMusic size={11} className="text-accent-400" /> Shows
+            </span>
+            <div className="flex items-center gap-1">
+              <Btn className="h-6 px-2 text-[9px]" variant="subtle" disabled={!data.multitracks.length} onClick={() => {
+                const show = data.multitrackShows.find((s) => s.id === showId) ?? data.multitrackShows[0]
+                if (show) addProjectToShow(show.id)
+              }}>
+                <Plus size={10} /> Añadir
+              </Btn>
+              <Btn className="h-6 px-2 text-[9px]" variant="subtle" disabled={!data.multitracks.length} onClick={createShow}>
+                <Plus size={10} /> Nuevo
+              </Btn>
+            </div>
+          </div>
+          {!data.multitrackShows.length && <div className="text-[9px] leading-relaxed text-slate-500">Crea un show con varias canciones.</div>}
+          <div className="max-h-40 space-y-1.5 overflow-auto pr-0.5">
+            {data.multitrackShows.map((show) => {
+              const active = show.id === (showId ?? data.multitrackShows[0]?.id ?? null)
+              const idx = show.projectIds.indexOf(playingProjectId ?? selectedId ?? '')
+              const currentInShow = idx >= 0 ? show.projectIds[idx] : undefined
+              return (
+                <div key={show.id} className={cx('rounded-lg border p-1.5', active ? 'border-accent-500/60 bg-accent-500/10' : 'border-cab-700 bg-cab-900')}>
+                  <div className="flex items-center gap-1">
+                    <span className="min-w-0 flex-1 truncate text-[10px] font-bold text-slate-200">{show.name}</span>
+                    <button type="button" className="rounded p-0.5 text-slate-500 hover:bg-cab-800 hover:text-red-400" onClick={() => removeShow(show.id)} title="Eliminar show">
+                      ✕
+                    </button>
+                  </div>
+                  <div className="mt-1 space-y-0.5">
+                    {show.projectIds.map((pid, i) => {
+                      const proj = data.multitracks.find((p) => p.id === pid)
+                      const isCurrent = (playingProjectId ?? selectedId) === pid
+                      return (
+                        <div key={`${pid}-${i}`} className={cx('flex items-center gap-1 rounded px-1 py-0.5 text-[9px]', isCurrent && 'bg-accent-500/20 text-white')}>
+                          <span className="w-6 shrink-0 text-right font-mono text-[8px] text-slate-500">{i + 1}</span>
+                          <span className="min-w-0 flex-1 truncate text-[9px] text-slate-300">
+                            {proj?.name ?? '—'}
+                            {proj ? ` · ${proj.bpm} BPM${proj.key ? ` · ${proj.key}` : ''}` : ''}
+                          </span>
+                          <button type="button" className="rounded p-0.5 text-slate-500 hover:text-slate-200" onClick={() => moveProjectInShow(show.id, i, Math.max(0, i - 1))} disabled={i === 0}>↑</button>
+                          <button type="button" className="rounded p-0.5 text-slate-500 hover:text-slate-200" onClick={() => moveProjectInShow(show.id, i, Math.min(show.projectIds.length - 1, i + 1))} disabled={i >= show.projectIds.length - 1}>↓</button>
+                          <button type="button" className="rounded p-0.5 text-slate-500 hover:bg-cab-800 hover:text-red-400" onClick={() => removeProjectFromShow(show.id, pid)} title="Quitar de la lista">✕</button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <div className="mt-1 flex items-center gap-2">
+                    <label className="flex cursor-pointer items-center gap-1 text-[9px] text-slate-400">
+                      <input type="checkbox" className="accent-accent-500" checked={show.autoAdvance} onChange={(e) => setData((d) => ({ ...d, multitrackShows: d.multitrackShows.map((s) => (s.id === show.id ? { ...s, autoAdvance: e.target.checked } : s)) }))} />
+                      Autoavance
+                    </label>
+                    <Field label="Pausa al final (s)">
+                      <input type="number" min={0} max={3600} className={`${inputClass} h-6 w-14`} value={show.endPauseSec} onChange={(e) => setData((d) => ({ ...d, multitrackShows: d.multitrackShows.map((s) => (s.id === show.id ? { ...s, endPauseSec: Math.max(0, Number(e.target.value) || 0) } : s)) }))} />
+                    </Field>
+                  </div>
+                  {currentInShow !== undefined && <div className="mt-1 text-[9px] text-slate-500">Ahora sonando: {data.multitracks.find((p) => p.id === currentInShow)?.name ?? '—'}</div>}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-1.5 rounded-lg border border-cab-700 bg-cab-900 p-2">
+          <Field label="Nuevo proyecto desde canción">
+            <select className={inputClass} value={newSongId} onChange={(event) => setNewSongId(event.target.value)}>
+              {data.songs.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+              <option value="">Sin letra</option>
+            </select>
+          </Field>
+          <Btn variant="primary" className="h-9 w-full" onClick={createProject}>
+            <Plus size={13} /> Crear proyecto
+          </Btn>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-1.5 overflow-auto pr-0.5">
+          {data.multitracks.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setSelectedId(item.id)
+                setSyncIndex(0)
+                setStatus('')
+              }}
+              className={cx(
+                'w-full rounded-lg border px-2.5 py-2 text-left transition-colors',
+                item.id === project?.id
+                  ? 'border-accent-500 bg-accent-500/10 text-white'
+                  : 'border-cab-700 bg-cab-900 text-slate-300 hover:border-cab-600 hover:text-white',
+              )}
+            >
+              <div className="flex items-center gap-1.5">
+                <Music2 size={12} className="shrink-0 text-accent-400" />
+                <span className="truncate text-[11px] font-bold">{item.name}</span>
+              </div>
+              <div className="mt-0.5 truncate text-[9px] text-slate-500">
+                {item.stems.length} pista(s) · {item.cues.filter((cue) => cue.startMs >= 0).length}/{item.cues.length} líneas
+              </div>
+            </button>
+          ))}
+          {!data.multitracks.length && (
+            <div className="rounded-lg border border-dashed border-cab-700 p-3 text-center text-[10px] text-slate-500">
+              Crea un proyecto y añade los stems de la canción.
+            </div>
+          )}
+        </div>
+
+        <Btn className="h-9 w-full" disabled={!project} onClick={() => void importStems()}>
+          <Upload size={13} /> Añadir stems
+        </Btn>
+        <Btn variant="danger" className="h-8 w-full" disabled={!project} onClick={removeProject}>
+          <Trash2 size={12} /> Eliminar proyecto
+        </Btn>
+      </aside>
+
+      {/* Reproductor */}
+      <section className="flex min-h-0 flex-col">
+        {!project ? (
+          <div className="flex h-full items-center justify-center p-6 text-center text-[11px] text-slate-500">
+            <div>
+              <FolderOpen size={24} className="mx-auto mb-2 text-slate-600" />
+              Elige una canción y crea un proyecto multitrack.
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Transporte */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-cab-700 bg-cab-900 px-2 py-1.5">
+              <Btn variant="primary" className="h-9 px-3" onClick={togglePlay} disabled={!project.stems.length || loading}>
+                {playing ? <Pause size={14} /> : <Play size={14} />}
+                {playing ? 'Pausa' : 'Reproducir'}
+              </Btn>
+              <Btn className="h-9 px-2" onClick={stop} disabled={!project.stems.length}>
+                <Square size={13} />
+              </Btn>
+              <div className="font-mono text-sm font-bold tabular-nums text-white">
+                {formatTime(positionMs)} <span className="text-[10px] font-normal text-slate-500">/ {formatTime(durationMs)}</span>
+              </div>
+
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                <Field label="BPM">
+                  <input
+                    type="number"
+                    min={30}
+                    max={300}
+                    className={`${inputClass} h-8 w-16`}
+                    value={project.bpm}
+                    onChange={(event) => patchProject({ bpm: Math.max(30, Math.min(300, Number(event.target.value) || 120)) })}
+                  />
+                </Field>
+                <Field label="Tonalidad">
+                  <input
+                    type="text"
+                    className={`${inputClass} h-8 w-20`}
+                    placeholder="p. ej. G mayor"
+                    value={project.key ?? ''}
+                    onChange={(event) => patchProject({ key: event.target.value })}
+                  />
+                </Field>
+                <Field label="Desfase (ms)">
+                  <input
+                    type="number"
+                    step={50}
+                    className={`${inputClass} h-8 w-20`}
+                    value={project.offsetMs}
+                    onChange={(event) => patchProject({ offsetMs: Number(event.target.value) || 0 })}
+                  />
+                </Field>
+                <Btn
+                  className="h-8"
+                  active={project.clickEnabled}
+                  onClick={() => patchProject({ clickEnabled: !project.clickEnabled })}
+                  title="Click / metrónomo"
+                >
+                  Click
+                </Btn>
+                <Field label={`Click ${Math.round(project.clickVolume * 100)}%`}>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={project.clickVolume}
+                    onChange={(event) => patchProject({ clickVolume: Number(event.target.value) })}
+                    className="mt-2 w-24"
+                  />
+                </Field>
+              </div>
+            </div>
+
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-auto p-2 xl:grid-cols-[1fr_360px]">
+              {/* Mezclador y línea de tiempo */}
+              <div className="flex min-h-0 flex-col gap-2">
+                {loading ? (
+                  <div className="rounded-xl border border-accent-500/40 bg-accent-500/10 p-4 text-[12px] text-accent-200">
+                    Cargando stems {progress.loaded}/{progress.total} {progress.name && `· ${progress.name}`}
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cab-800">
+                      <div
+                        className="h-full bg-accent-400 transition-all"
+                        style={{ width: `${progress.total ? (progress.loaded / progress.total) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : !project.stems.length ? (
+                  <div className="rounded-xl border border-dashed border-cab-700 p-6 text-center text-[11px] text-slate-500">
+                    Añade los stems (WAV, FLAC o MP3) para empezar.
+                  </div>
+                ) : (
+                  <>
+                    {/* Mezcladora DAW */}
+                    <div className="rounded-xl border border-cab-700 bg-cab-900/70 p-2">
+                      <div className="mb-2 flex items-center gap-2 rounded-lg border border-cab-700 bg-cab-950/70 px-2 py-1.5">
+                        <span className="w-16 shrink-0 text-[10px] font-bold uppercase tracking-wide text-slate-400">Master</span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={1.5}
+                          step={0.01}
+                          value={project.masterGain}
+                          onChange={(event) => patchProject({ masterGain: Number(event.target.value) })}
+                          className="h-28 w-5 shrink-0 accent-accent-400 [-webkit-appearance:slider-vertical] [&::-webkit-slider-runnable-track]:h-28"
+                          title={`Master ${Math.round(project.masterGain * 100)}%`}
+                        />
+                        <span className="text-[10px] font-mono tabular-nums text-slate-300">{Math.round(project.masterGain * 100)}%</span>
+                        <div className="ml-auto flex w-40 items-center gap-1.5">
+                          <div className="h-2.5 flex-1 overflow-hidden rounded bg-cab-800/80">
+                            <div className="h-full rounded bg-emerald-400/70 transition-all" style={{ width: `${Math.round(meterLevel * 100)}%` }} />
+                          </div>
+                          <span className="w-9 text-right text-[9px] font-mono tabular-nums text-slate-500">{Math.round(meterLevel * 100)}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex max-h-full flex-col gap-1.5 overflow-auto pr-0.5">
+                        {project.stems.map((stem) => (
+                          <div key={stem.id} className="flex items-center gap-2 rounded-lg border border-cab-700 bg-cab-900 px-2 py-1.5">
+                            <span className="w-28 shrink-0 truncate text-[10px] font-bold text-slate-200" title={stem.name}>
+                              {stem.name}
+                            </span>
+                            <input
+                              type="range"
+                              min={0}
+                              max={1.5}
+                              step={0.01}
+                              value={stem.gain}
+                              onChange={(event) => patchStem(stem.id, { gain: Number(event.target.value) })}
+                              className="h-20 w-5 shrink-0 accent-accent-400 [-webkit-appearance:slider-vertical] [&::-webkit-slider-runnable-track]:h-20"
+                              title={`Ganancia ${Math.round(stem.gain * 100)}%`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => patchStem(stem.id, { muted: !stem.muted })}
+                              className={cx(
+                                'h-5 w-6 shrink-0 rounded text-[9px] font-black',
+                                stem.muted ? 'bg-red-500/80 text-white' : 'bg-cab-800 text-slate-400 hover:bg-cab-700',
+                              )}
+                              title="Mute"
+                            >
+                              M
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => patchStem(stem.id, { solo: !stem.solo })}
+                              className={cx(
+                                'h-5 w-6 shrink-0 rounded text-[9px] font-black',
+                                stem.solo ? 'bg-amber-400 text-black' : 'bg-cab-800 text-slate-400 hover:bg-cab-700',
+                              )}
+                              title="Solo"
+                            >
+                              S
+                            </button>
+                            <input
+                              type="range"
+                              min={-1}
+                              max={1}
+                              step={0.05}
+                              value={stem.pan}
+                              onChange={(event) => patchStem(stem.id, { pan: Number(event.target.value) })}
+                              className="mt-1 h-5 w-full flex-1"
+                              title={`Pan ${stem.pan.toFixed(2)}`}
+                            />
+                            <div className="ml-auto flex w-16 shrink-0 items-center gap-1">
+                              <div className="h-2 w-8 overflow-hidden rounded bg-cab-800/80">
+                                <div className="h-full rounded bg-accent-400/70 transition-all" style={{ width: `${Math.round((trackLevels[stem.id] ?? 0) * 100)}%` }} />
+                              </div>
+                              <span className="text-[9px] font-mono tabular-nums text-slate-500">{Math.round(stem.gain * 100)}%</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Línea de tiempo */}
+                    <div
+                      className="relative h-24 shrink-0 cursor-crosshair overflow-hidden rounded-xl border border-cab-700 bg-cab-950"
+                      onClick={seekFromEvent}
+                    >
+                      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+                      {durationMs > 0 &&
+                        project.cues.map((cue) =>
+                          cue.startMs >= 0 ? (
+                            <div
+                              key={cue.id}
+                              className="pointer-events-none absolute top-0 h-full w-px bg-accent-400/40"
+                              style={{ left: `${Math.min(100, (cue.startMs / durationMs) * 100)}%` }}
+                            />
+                          ) : null,
+                        )}
+                      {durationMs > 0 && (
+                        <div
+                          className="pointer-events-none absolute top-0 h-full w-0.5 bg-white shadow-[0_0_6px_rgba(255,255,255,0.8)]"
+                          style={{ left: `${Math.min(100, (positionMs / durationMs) * 100)}%` }}
+                        />
+                      )}
+                      {!project.stems.length && (
+                        <div className="absolute inset-0 flex items-center justify-center text-[10px] text-slate-600">
+                          Sin audio
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                      <span>{project.stems.length} pistas · {memoryMb} MB en RAM</span>
+                      {memoryMb > 1200 && <span className="text-amber-300">Memoria alta: considera menos stems o MP3 más cortos.</span>}
+                      <select
+                        className={`${inputClass} ml-auto h-7 w-44`}
+                        value={refStemId}
+                        onChange={(event) => setRefStemId(event.target.value)}
+                        title="Pista usada para detectar los inicios de voz"
+                      >
+                        <option value="">Autoajuste: sin referencia</option>
+                        {project.stems.map((stem) => (
+                          <option key={stem.id} value={stem.id}>
+                            Ref: {stem.name}
+                          </option>
+                        ))}
+                      </select>
+                      <Btn className="h-7 px-2 text-[10px]" onClick={autoSnap} disabled={!onsets.length}>
+                        <Wand2 size={11} /> Autoajustar
+                      </Btn>
+                    </div>
+                  </>
+                )}
+
+                {status && (
+                  <div className="rounded-lg border border-cab-700 bg-cab-900 px-2 py-1.5 text-[10px] text-slate-400">
+                    {status}
+                  </div>
+                )}
+              </div>
+
+              {/* Letras y sincronía */}
+              <div className="flex min-h-0 flex-col gap-2">
+                <div className="flex items-center gap-1.5 rounded-lg border border-cab-700 bg-cab-900 px-2 py-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Letras</span>
+                  <span className="text-[9px] text-slate-600">
+                    {project.cues.filter((cue) => cue.startMs >= 0).length}/{project.cues.length}
+                  </span>
+                  <label className="ml-auto flex cursor-pointer items-center gap-1 text-[10px] text-slate-400">
+                    <input
+                      type="checkbox"
+                      className="accent-accent-500"
+                      checked={autoAdvance}
+                      onChange={(event) => setAutoAdvance(event.target.checked)}
+                    />
+                    Autoavance
+                  </label>
+                </div>
+
+                {syncMode ? (
+                  <div className="space-y-2 rounded-xl border border-accent-500/50 bg-accent-500/10 p-3">
+                    <div className="text-[10px] font-bold uppercase tracking-wide text-accent-300">
+                      Sincronizando {syncIndex + 1}/{project.cues.length}
+                    </div>
+                    <div className="min-h-[52px] text-lg font-bold leading-snug text-white">
+                      {currentCue?.text ?? 'Fin de la letra'}
+                    </div>
+                    {nextCue && <div className="text-[11px] text-slate-400">Siguiente: {nextCue.text}</div>}
+                    <div className="flex gap-1.5">
+                      <Btn variant="primary" className="h-10 flex-1" onClick={markCue}>
+                        <Crosshair size={14} /> Marcar línea
+                      </Btn>
+                      <Btn
+                        className="h-10"
+                        onClick={() => setSyncIndex((index) => Math.max(0, index - 1))}
+                        title="Línea anterior"
+                      >
+                        ←
+                      </Btn>
+                      <Btn className="h-10" onClick={finishSync}>
+                        Terminar
+                      </Btn>
+                    </div>
+                    <p className="text-[9px] leading-relaxed text-slate-500">
+                      Espacio marca la línea actual y avanza. El autoajuste pega cada marca al inicio de voz más cercano.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    <Btn variant="primary" className="h-9 flex-1" onClick={startSync} disabled={!project.stems.length || !project.cues.length}>
+                      <Crosshair size={13} /> Sincronizar
+                    </Btn>
+                    <Btn className="h-9" onClick={autoSnap} disabled={!onsets.length}>
+                      <Wand2 size={13} />
+                    </Btn>
+                    <Btn className="h-9" onClick={relinkLyrics} disabled={!song} title="Volver a leer la letra de la canción">
+                      <RefreshCw size={13} />
+                    </Btn>
+                    <Btn className="h-9" onClick={clearTimes} title="Borrar tiempos">
+                      <Trash2 size={13} />
+                    </Btn>
+                  </div>
+                )}
+
+                <div ref={lyricsRef} className="min-h-0 flex-1 space-y-0.5 overflow-auto rounded-lg border border-cab-700 bg-cab-950 p-1">
+                  {project.cues.map((cue, index) => (
+                    <button
+                      key={cue.id}
+                      type="button"
+                      data-cue={index}
+                      onClick={() => cue.startMs >= 0 && seek(cue.startMs - project.offsetMs)}
+                      className={cx(
+                        'flex w-full items-start gap-2 rounded px-2 py-1.5 text-left transition-colors',
+                        index === activeIndex ? 'bg-accent-500/20 text-white' : 'text-slate-300 hover:bg-cab-800',
+                      )}
+                    >
+                      <span className="w-11 shrink-0 pt-0.5 text-right font-mono text-[9px] tabular-nums text-slate-500">
+                        {cue.startMs >= 0 ? formatTime(cue.startMs) : '—'}
+                      </span>
+                      <span className="min-w-0 flex-1 text-[11px] leading-snug">{cue.text}</span>
+                      <span className="shrink-0 text-[8px] uppercase text-slate-600">{cue.sectionLabel}</span>
+                    </button>
+                  ))}
+                  {!project.cues.length && (
+                    <div className="p-3 text-center text-[10px] text-slate-500">
+                      Este proyecto no tiene letra. Créalo desde una canción.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  )
+}

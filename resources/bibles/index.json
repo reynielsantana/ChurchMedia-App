@@ -1,0 +1,120 @@
+[
+  {
+    "id": "rv1909",
+    "name": "Reina-Valera 1909",
+    "abbr": "RV1909",
+    "language": "es",
+    "copyright": "Reina-Valera 1909 · dominio público",
+    "file": "rv1909.json.gz",
+    "verses": 31099
+  },
+  {
+    "id": "rvr1960",
+    "name": "Biblia Reina Valera 1960",
+    "abbr": "RVR1960",
+    "language": "Español",
+    "copyright": "Texto bíblico Reina-Valera 1960® © Sociedades Bíblicas en América Latina, 1960. Derechos renovados 1988, Sociedades Bíblicas Unidas.",
+    "file": "rvr1960.json.gz",
+    "verses": 31104,
+    "default": true
+  },
+  {
+    "id": "nvi",
+    "name": "Nueva Versión Internacional - Español",
+    "abbr": "NVI",
+    "language": "Español",
+    "copyright": "Santa Biblia, Nueva Versión Internacional® NVI® © 1999, 2015, 2022 por Biblica, Inc. Usado con permiso. Reservados todos los derechos en todo el mundo.",
+    "file": "nvi.json.gz",
+    "verses": 31087
+  },
+  {
+    "id": "ntv",
+    "name": "Nueva Traducción Viviente",
+    "abbr": "NTV",
+    "language": "Español",
+    "copyright": "Santa Biblia, Nueva Traducción Viviente, copyright © 2010 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, a Division of Tyndale House Ministries, Carol Stream, Illinois 60188. All rights reserved.",
+    "file": "ntv.json.gz",
+    "verses": 31088
+  },
+  {
+    "id": "lbla",
+    "name": "La Biblia de las Américas",
+    "abbr": "LBLA",
+    "language": "Español",
+    "copyright": "1986, 1995, 1997 by The Lockman Foundation",
+    "file": "lbla.json.gz",
+    "verses": 31103
+  },
+  {
+    "id": "nbla",
+    "name": "Nueva Biblia de las Américas",
+    "abbr": "NBLA",
+    "language": "Español",
+    "copyright": "1986, 1995, 1997, 2005 by The Lockman Foundation",
+    "file": "nbla.json.gz",
+    "verses": 31103
+  },
+  {
+    "id": "rvc",
+    "name": "Reina Valera Contemporánea",
+    "abbr": "RVC",
+    "language": "Español",
+    "copyright": "Reina Valera Contemporánea™ © Sociedades Bíblicas Unidas, 2009, 2010.",
+    "file": "rvc.json.gz",
+    "verses": 31104
+  },
+  {
+    "id": "rva2015",
+    "name": "Reina Valera Actualizada",
+    "abbr": "RVA2015",
+    "language": "Español",
+    "copyright": "Copyright © 2015 by Editorial Mundo Hispano",
+    "file": "rva2015.json.gz",
+    "verses": 31098
+  },
+  {
+    "id": "dhh94i",
+    "name": "Biblia Dios Habla Hoy",
+    "abbr": "DHH94I",
+    "language": "Español",
+    "copyright": "Texto © Sociedades Bíblicas Unidas, 1994.",
+    "file": "dhh94i.json.gz",
+    "verses": 31089
+  },
+  {
+    "id": "dhhs94",
+    "name": "Dios habla Hoy Estándar",
+    "abbr": "DHHS94",
+    "language": "Español",
+    "copyright": "Bible text: LA BIBLIA DIOS HABLA HOY, Tercera edición © Sociedades Bíblicas Unidas 1966, 1970, 1979, 1983, 1994, 1996 Todos los derechos reservados. www.unitedbiblesocieties.org/",
+    "file": "dhhs94.json.gz",
+    "verses": 31089
+  },
+  {
+    "id": "tla",
+    "name": "Traducción en Lenguaje Actual",
+    "abbr": "TLA",
+    "language": "Español",
+    "copyright": "Traducción en lenguaje actual ® © Sociedades Bíblicas Unidas, 2002, 2004.",
+    "file": "tla.json.gz",
+    "verses": 31105
+  },
+  {
+    "id": "tlai",
+    "name": "Traducción en Lenguaje Actual Interconfesional",
+    "abbr": "TLAI",
+    "language": "Español",
+    "copyright": "Traducción en lenguaje actual ® © Sociedades Bíblicas Unidas, 2002, 2004.",
+    "file": "tlai.json.gz",
+    "verses": 31105
+  },
+  {
+    "id": "nvi-1637",
+    "name": "Nueva Versión Internacional (Castellano)",
+    "abbr": "NVI-C",
+    "language": "Español",
+    "copyright": "Santa Biblia, NUEVA VERSIÓN INTERNACIONAL® NVI® (Castellano) © 1999, 2005, 2017 por Biblica, Inc.® Usado con permiso de Biblica, Inc.® Reservados todos los derechos en todo el mundo.",
+    "file": "nvi-1637.json.gz",
+    "verses": 31088
+  }
+]

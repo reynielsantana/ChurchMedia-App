@@ -1,0 +1,32 @@
+appId: com.churchmedia.app
+productName: ChurchMedia
+copyright: Copyright © 2026 ChurchMedia
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+extraResources:
+  - from: resources/bibles
+    to: bibles
+    filter:
+      - '**/*'
+      # Fuente sin comprimir de la RV1909; el instalador usa rv1909.json.gz.
+      - '!rv1909.json'
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+win:
+  target:
+    - nsis
+  artifactName: ChurchMedia-Setup-${version}.${ext}
+mac:
+  target:
+    - dmg
+  artifactName: ChurchProjectionStudio-${version}.${ext}
+linux:
+  target:
+    - AppImage
+  artifactName: ChurchProjectionStudio-${version}.${ext}

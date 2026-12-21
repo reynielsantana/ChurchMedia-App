@@ -1,0 +1,357 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbars discretas para cabina con poca luz */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0f14;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a3a4d;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3d5470;
+}
+
+input[type='range'] {
+  accent-color: #22c58f;
+}
+
+/* Fondos animados: se generan con CSS para que sigan funcionando sin Internet */
+.cps-idle-logo {
+  animation: cps-idle-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  filter: drop-shadow(0 1.2cqw 2.8cqw rgba(0, 0, 0, 0.55));
+}
+
+.cps-slide-layer {
+  will-change: opacity, transform, filter, clip-path;
+}
+
+.cps-slide-in {
+  animation: cps-slide-in 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Transiciones de diapositiva para letras animadas */
+.cps-t-fade,
+.cps-t-slide-up,
+.cps-t-slide-left,
+.cps-t-zoom,
+.cps-t-blur,
+.cps-t-wipe,
+.cps-t-flip {
+  animation-duration: 600ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cps-t-fade { animation-name: cps-t-fade; }
+.cps-t-slide-up { animation-name: cps-t-slide-up; }
+.cps-t-slide-left { animation-name: cps-t-slide-left; }
+.cps-t-zoom { animation-name: cps-t-zoom; }
+.cps-t-blur { animation-name: cps-t-blur; }
+.cps-t-wipe { animation-name: cps-t-wipe; }
+.cps-t-flip { animation-name: cps-t-flip; transform-origin: 50% 100%; }
+
+@keyframes cps-t-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cps-t-slide-up {
+  from { opacity: 0; transform: translateY(2.4cqw); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cps-t-slide-left {
+  from { opacity: 0; transform: translateX(3.2cqw); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes cps-t-zoom {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cps-t-blur {
+  from { opacity: 0; filter: blur(0.9cqw); transform: scale(1.015); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+
+@keyframes cps-t-wipe {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes cps-t-flip {
+  from { opacity: 0; transform: perspective(120cqw) rotateX(34deg); }
+  to { opacity: 1; transform: perspective(120cqw) rotateX(0deg); }
+}
+
+/* Entrada de cada línea */
+.cps-lyric-line {
+  will-change: opacity, transform, filter, clip-path;
+}
+
+.cps-l-rise,
+.cps-l-drop,
+.cps-l-blur,
+.cps-l-scale,
+.cps-l-typewriter {
+  animation-duration: 500ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cps-l-rise { animation-name: cps-l-rise; }
+.cps-l-drop { animation-name: cps-l-drop; }
+.cps-l-blur { animation-name: cps-l-blur; }
+.cps-l-scale { animation-name: cps-l-scale; }
+.cps-l-typewriter { animation-name: cps-l-typewriter; animation-timing-function: steps(24, end); }
+
+@keyframes cps-l-rise {
+  from { opacity: 0; transform: translateY(1.2cqw); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cps-l-drop {
+  from { opacity: 0; transform: translateY(-1.2cqw); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cps-l-blur {
+  from { opacity: 0; filter: blur(0.5cqw); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes cps-l-scale {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cps-l-typewriter {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Palabra por palabra */
+.cps-word {
+  display: inline-block;
+  animation-name: cps-l-word;
+  animation-duration: 420ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+@keyframes cps-l-word {
+  from { opacity: 0; transform: translateY(0.7cqw) scale(0.92); filter: blur(0.2cqw); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+/* Movimiento continuo */
+.cps-m-breathe { animation: cps-m-breathe 5s ease-in-out infinite; }
+.cps-m-float { animation: cps-m-float 5.6s ease-in-out infinite; }
+.cps-m-glow { animation: cps-m-glow 3.8s ease-in-out infinite; }
+
+@keyframes cps-m-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.97; }
+  50% { transform: scale(1.018); opacity: 1; }
+}
+
+@keyframes cps-m-float {
+  0%, 100% { transform: translateY(-0.35cqw); }
+  50% { transform: translateY(0.35cqw); }
+}
+
+@keyframes cps-m-glow {
+  0%, 100% { filter: drop-shadow(0 0 0.35cqw rgba(255, 255, 255, 0.2)); }
+  50% { filter: drop-shadow(0 0 1.1cqw rgba(255, 255, 255, 0.48)); }
+}
+
+@keyframes cps-slide-in {
+  from { opacity: 0; transform: translateY(1.6cqw) scale(0.985); filter: blur(0.35cqw); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes cps-idle-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Accesibilidad: si el sistema pide menos movimiento, se muestra el texto sin animar. */
+@media (prefers-reduced-motion: reduce) {
+  .cps-slide-layer,
+  .cps-lyric-line,
+  .cps-word,
+  .cps-caption,
+  .cps-lyrics,
+  .cps-slide-in {
+    animation: none !important;
+  }
+}
+
+.cps-animated-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #020617;
+}
+
+.cps-animated-bg::before,
+.cps-animated-bg::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.cps-animated-bg::before {
+  inset: -28%;
+}
+
+.cps-animated-bg::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.cps-bg-aurora {
+  background: linear-gradient(160deg, #020617 0%, #06213a 55%, #020617 100%);
+}
+.cps-bg-aurora::before {
+  background:
+    radial-gradient(45% 52% at 22% 28%, rgba(45, 212, 191, 0.55), transparent 70%),
+    radial-gradient(48% 46% at 78% 22%, rgba(59, 130, 246, 0.5), transparent 70%),
+    radial-gradient(55% 48% at 56% 84%, rgba(139, 92, 246, 0.45), transparent 72%);
+  filter: blur(2rem);
+  animation: cps-drift 22s ease-in-out infinite alternate;
+}
+
+.cps-bg-rays {
+  background: radial-gradient(circle at 50% 112%, #123c69 0%, #061329 42%, #030712 72%);
+}
+.cps-bg-rays::before {
+  inset: -45%;
+  background: repeating-conic-gradient(
+    from 185deg at 50% 112%,
+    transparent 0deg 9deg,
+    rgba(96, 165, 250, 0.3) 11deg 13deg,
+    transparent 15deg 25deg,
+    rgba(192, 132, 252, 0.22) 27deg 29deg,
+    transparent 31deg 40deg
+  );
+  filter: blur(1.2rem);
+  transform-origin: 50% 100%;
+  animation: cps-rotate 38s linear infinite;
+}
+
+.cps-bg-ocean {
+  background: linear-gradient(170deg, #020617 0%, #042f3c 60%, #020617 100%);
+}
+.cps-bg-ocean::before {
+  background:
+    radial-gradient(38% 44% at 24% 32%, rgba(34, 211, 238, 0.5), transparent 72%),
+    radial-gradient(42% 48% at 76% 66%, rgba(37, 99, 235, 0.48), transparent 72%),
+    radial-gradient(30% 36% at 58% 18%, rgba(16, 185, 129, 0.32), transparent 74%);
+  filter: blur(2.2rem);
+  animation: cps-drift-reverse 26s ease-in-out infinite alternate;
+}
+
+.cps-bg-ember {
+  background: linear-gradient(165deg, #160603 0%, #3b0d10 52%, #08050a 100%);
+}
+.cps-bg-ember::before {
+  background:
+    radial-gradient(42% 46% at 30% 82%, rgba(249, 115, 22, 0.52), transparent 72%),
+    radial-gradient(38% 42% at 72% 70%, rgba(239, 68, 68, 0.42), transparent 74%),
+    radial-gradient(30% 34% at 52% 26%, rgba(250, 204, 21, 0.28), transparent 76%);
+  filter: blur(2rem);
+  animation: cps-rise 19s ease-in-out infinite alternate;
+}
+
+.cps-bg-galaxy {
+  background-color: #05031a;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.9), transparent 100%),
+    radial-gradient(1px 1px at 68% 24%, rgba(255, 255, 255, 0.8), transparent 100%),
+    radial-gradient(1.5px 1.5px at 38% 72%, rgba(255, 255, 255, 0.75), transparent 100%),
+    radial-gradient(1px 1px at 86% 64%, rgba(255, 255, 255, 0.85), transparent 100%),
+    radial-gradient(1px 1px at 24% 48%, rgba(255, 255, 255, 0.7), transparent 100%);
+  background-size: 260px 220px;
+}
+.cps-bg-galaxy::before {
+  background:
+    radial-gradient(44% 40% at 28% 34%, rgba(124, 58, 237, 0.5), transparent 72%),
+    radial-gradient(38% 42% at 74% 66%, rgba(37, 99, 235, 0.42), transparent 74%),
+    radial-gradient(28% 32% at 58% 20%, rgba(236, 72, 153, 0.28), transparent 76%);
+  filter: blur(2.4rem);
+  animation: cps-drift 30s ease-in-out infinite alternate;
+}
+
+.cps-bg-bokeh {
+  background: linear-gradient(155deg, #07111f 0%, #0f2540 55%, #07111f 100%);
+}
+.cps-bg-bokeh::before {
+  background:
+    radial-gradient(circle at 18% 30%, rgba(125, 211, 252, 0.5) 0 7%, transparent 8%),
+    radial-gradient(circle at 72% 22%, rgba(216, 180, 254, 0.42) 0 5%, transparent 6%),
+    radial-gradient(circle at 58% 76%, rgba(253, 224, 71, 0.32) 0 6%, transparent 7%),
+    radial-gradient(circle at 86% 62%, rgba(134, 239, 172, 0.34) 0 4%, transparent 5%),
+    radial-gradient(circle at 34% 82%, rgba(96, 165, 250, 0.35) 0 5%, transparent 6%);
+  filter: blur(1.4rem);
+  animation: cps-float 24s ease-in-out infinite alternate;
+}
+
+.cps-idle-logo {
+  animation: cps-logo-breathe 6s ease-in-out infinite;
+  filter: drop-shadow(0 12px 36px rgba(0, 0, 0, 0.6));
+}
+
+@keyframes cps-drift {
+  from { transform: translate3d(-5%, -3%, 0) rotate(-6deg) scale(1.05); }
+  to { transform: translate3d(6%, 4%, 0) rotate(7deg) scale(1.14); }
+}
+
+@keyframes cps-drift-reverse {
+  from { transform: translate3d(5%, 4%, 0) rotate(7deg) scale(1.1); }
+  to { transform: translate3d(-6%, -4%, 0) rotate(-5deg) scale(1.04); }
+}
+
+@keyframes cps-rotate {
+  from { transform: rotate(0deg) scale(1.05); }
+  to { transform: rotate(360deg) scale(1.05); }
+}
+
+@keyframes cps-rise {
+  from { transform: translate3d(0, 10%, 0) scale(1.12); }
+  to { transform: translate3d(0, -7%, 0) scale(1.04); }
+}
+
+@keyframes cps-float {
+  from { transform: translate3d(-3%, 4%, 0) scale(1.04); }
+  to { transform: translate3d(4%, -5%, 0) scale(1.12); }
+}
+
+@keyframes cps-logo-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.035); opacity: 1; }
+}

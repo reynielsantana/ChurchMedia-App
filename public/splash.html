@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ChurchMedia</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#050816;font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#e2e8f0;}
+  .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 35%,rgba(34,197,94,.18),transparent 42%),linear-gradient(160deg,#050816,#0b1220 55%,#020617);}
+  .logo{width:118px;height:118px;border-radius:28px;object-fit:cover;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12);}
+  h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.02em;}
+  .version{font-size:13px;color:#94a3b8;}
+  .bar{width:180px;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;}
+  .bar::after{content:'';display:block;height:100%;width:40%;background:linear-gradient(90deg,#22c55e,#22d3ee);animation:cps-splash 1.1s ease-in-out infinite;}
+  @keyframes cps-splash{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <img class="logo" src="logo.jpg" alt="ChurchMedia" />
+    <h1>ChurchMedia</h1>
+    <div class="version" id="version">Versión 1.0.0</div>
+    <div class="bar"></div>
+  </div>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const v = params.get('version') || '1.0.0';
+      document.getElementById('version').textContent = 'Versión ' + v;
+    })();
+  </script>
+</body>
+</html>
