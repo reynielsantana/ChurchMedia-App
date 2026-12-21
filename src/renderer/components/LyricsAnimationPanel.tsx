@@ -38,12 +38,12 @@ export function LyricsAnimationPanel() {
         <Sparkles size={16} className="shrink-0 text-accent-400" />
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold uppercase tracking-wide text-slate-200">Letras animadas</div>
-          <div className="truncate text-[10px] text-slate-500">
+          <div className="truncate text-[11px] text-slate-400">
             Transición de diapositiva, entrada de líneas y movimiento continuo.
           </div>
         </div>
         <Btn
-          className="h-7 shrink-0 px-2 text-[10px]"
+          className="h-7 shrink-0 px-2 text-[11px]"
           onClick={() => setReplay((value) => value + 1)}
           title="Reproducir otra vez la animación de muestra"
         >
@@ -75,8 +75,8 @@ export function LyricsAnimationPanel() {
                   : 'border-cab-700 bg-cab-900 text-slate-300 hover:border-cab-500 hover:bg-cab-800',
               )}
             >
-              <span className="block truncate text-[10px] font-bold leading-tight">{preset.label}</span>
-              <span className="mt-0.5 block truncate text-[8px] leading-tight text-slate-500">{preset.hint}</span>
+              <span className="block truncate text-[11px] font-bold leading-tight">{preset.label}</span>
+              <span className="mt-0.5 block truncate text-[11px] leading-tight text-slate-400">{preset.hint}</span>
             </button>
           )
         })}

@@ -12,7 +12,7 @@ interface Props {
 
 export function PreviewPanel({ live, label, onPrev, onNext }: Props) {
   return (
-    <Panel title="Vista previa (idéntica a la salida)" icon={<Eye size={13} />} className="shrink-0" actions={<MonitorPlay size={13} className="text-slate-500" />}>
+    <Panel title="Vista previa (idéntica a la salida)" icon={<Eye size={13} />} className="shrink-0" actions={<MonitorPlay size={13} className="text-slate-400" />}>
       <div className="p-2">
         <div className="aspect-video w-full overflow-hidden rounded border border-cab-600 bg-black">
           <OutputStage state={live} preview />

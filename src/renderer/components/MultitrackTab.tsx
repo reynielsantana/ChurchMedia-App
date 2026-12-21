@@ -87,7 +87,7 @@ const tbtn =
 const ttbtn =
   'flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] border border-transparent text-slate-400 transition hover:border-white/10 hover:bg-white/10 hover:text-white disabled:opacity-30'
 const miniInput =
-  'h-5 rounded border border-black/50 bg-[#0d0f11] px-1 text-[10px] text-slate-200 outline-none focus:border-accent-500'
+  'h-5 rounded border border-black/50 bg-[#0d0f11] px-1 text-[11px] text-slate-200 outline-none focus:border-accent-500'
 
 function guessRole(name: string): MultitrackRole {
   if (/click|metr[oó]nomo|metronome/i.test(name)) return 'click'
@@ -224,7 +224,7 @@ function WaveLane({ peaks, color, dimmed }: { peaks: Float32Array | null; color:
 function VU({ level, className }: { level: number; className?: string }) {
   const pct = Math.max(0, Math.min(1, level)) * 100
   return (
-    <div className={cx('relative overflow-hidden rounded-sm bg-black/70 ring-1 ring-white/5', className)}>
+    <div className={cx('relative overflow-hidden rounded bg-black/70 ring-1 ring-white/5', className)}>
       <div
         className="absolute inset-0 bg-gradient-to-t from-emerald-500 via-emerald-400 to-red-400"
         style={{ clipPath: `inset(${100 - pct}% 0 0 0)` }}
@@ -236,7 +236,7 @@ function VU({ level, className }: { level: number; className?: string }) {
 function HMeter({ level, className }: { level: number; className?: string }) {
   const pct = Math.max(0, Math.min(1, level)) * 100
   return (
-    <div className={cx('relative h-1.5 overflow-hidden rounded-sm bg-black/70 ring-1 ring-white/5', className)}>
+    <div className={cx('relative h-1.5 overflow-hidden rounded bg-black/70 ring-1 ring-white/5', className)}>
       <div
         className="absolute inset-0 bg-gradient-to-r from-emerald-500 via-emerald-400 to-red-400"
         style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}
@@ -308,7 +308,7 @@ function Playhead({ durationMs }: { durationMs: number }) {
 
 function MiniField({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-0.5 text-[7px] font-bold uppercase tracking-wider text-slate-500">
+    <label className="flex flex-col gap-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
       {label}
       {children}
     </label>
@@ -331,10 +331,10 @@ function DockTabButton({
       type="button"
       onClick={onClick}
       className={cx(
-        'flex h-full items-center gap-1.5 px-2.5 text-[9px] font-bold uppercase tracking-wide transition',
+        'flex h-full items-center gap-1.5 px-2.5 text-[11px] font-bold uppercase tracking-wide transition',
         active
           ? 'bg-[#2b2e34] text-accent-300 shadow-[inset_0_-2px_0_#2f9cf4]'
-          : 'text-slate-500 hover:bg-white/5 hover:text-slate-300',
+          : 'text-slate-400 hover:bg-white/5 hover:text-slate-300',
       )}
     >
       {icon}
@@ -408,7 +408,7 @@ function ChannelStrip({
         className="flex h-4 shrink-0 items-center justify-between rounded-t-[2px] px-1"
         style={{ background: `${role.hex}2e` }}
       >
-        <span className="font-mono text-[7px] font-bold tabular-nums text-white/55">
+        <span className="font-mono text-[11px] font-bold tabular-nums text-white/55">
           {String(index + 1).padStart(2, '0')}
         </span>
         <span className="text-[6.5px] font-black uppercase tracking-wide" style={{ color: role.hex }}>
@@ -430,26 +430,26 @@ function ChannelStrip({
                 setEditing(false)
               }
             }}
-            className="h-4 w-full rounded-[2px] border border-accent-500/60 bg-black/60 px-1 text-[9px] font-bold text-white outline-none"
+            className="h-4 w-full rounded-[2px] border border-accent-500/60 bg-black/60 px-1 text-[11px] font-bold text-white outline-none"
           />
         ) : (
           <button
             type="button"
             onDoubleClick={() => setEditing(true)}
             title={`${stem.name} · doble clic para renombrar`}
-            className="block h-4 w-full truncate text-left text-[9px] font-bold leading-4 text-slate-100"
+            className="block h-4 w-full truncate text-left text-[11px] font-bold leading-4 text-slate-100"
           >
             {stem.name}
           </button>
         )}
       </div>
 
-      <div className="shrink-0 text-center text-[6.5px] font-bold uppercase tracking-wider text-slate-600">
+      <div className="shrink-0 text-center text-[6.5px] font-bold uppercase tracking-wider text-slate-500">
         → Master
       </div>
 
       <div className="mt-0.5 shrink-0 px-1">
-        <div className="flex items-center justify-between text-[6.5px] font-bold uppercase text-slate-500">
+        <div className="flex items-center justify-between text-[6.5px] font-bold uppercase text-slate-400">
           <span>Pan</span>
           <span className="font-mono tabular-nums text-slate-400">{panLabel(stem.pan)}</span>
         </div>
@@ -484,7 +484,7 @@ function ChannelStrip({
         <ChannelMeter id={stem.id} />
       </div>
 
-      <div className="shrink-0 text-center font-mono text-[8px] tabular-nums text-slate-400">
+      <div className="shrink-0 text-center font-mono text-[11px] tabular-nums text-slate-400">
         {dbLabel(stem.gain)} dB
       </div>
 
@@ -493,7 +493,7 @@ function ChannelStrip({
           type="button"
           onClick={() => onPatch({ muted: !stem.muted })}
           className={cx(
-            'h-4 flex-1 rounded-[2px] border text-[8px] font-black transition',
+            'h-4 flex-1 rounded-[2px] border text-[11px] font-black transition',
             stem.muted
               ? 'border-red-400/60 bg-red-500 text-white'
               : 'border-black/60 bg-black/30 text-slate-400 hover:text-slate-100',
@@ -506,7 +506,7 @@ function ChannelStrip({
           type="button"
           onClick={() => onPatch({ solo: !stem.solo })}
           className={cx(
-            'h-4 flex-1 rounded-[2px] border text-[8px] font-black transition',
+            'h-4 flex-1 rounded-[2px] border text-[11px] font-black transition',
             stem.solo
               ? 'border-amber-300/60 bg-amber-400 text-black'
               : 'border-black/60 bg-black/30 text-slate-400 hover:text-slate-100',
@@ -534,8 +534,8 @@ function MasterStrip({
       <div className="flex h-4 shrink-0 items-center justify-center rounded-t-[2px] bg-accent-500/25 text-[6.5px] font-black uppercase tracking-widest text-accent-200">
         Master
       </div>
-      <div className="h-4 shrink-0 text-center text-[9px] font-bold leading-4 text-white">Salida</div>
-      <div className="shrink-0 text-center font-mono text-[7px] text-slate-500">{formatClock(durationMs)}</div>
+      <div className="h-4 shrink-0 text-center text-[11px] font-bold leading-4 text-white">Salida</div>
+      <div className="shrink-0 text-center font-mono text-[11px] text-slate-400">{formatClock(durationMs)}</div>
       <div className="flex min-h-0 flex-1 items-stretch justify-center gap-1 px-1 py-1">
         <div className="relative flex min-h-[52px] w-5 items-stretch">
           <input
@@ -553,7 +553,7 @@ function MasterStrip({
         </div>
         <MasterVu />
       </div>
-      <div className="shrink-0 text-center font-mono text-[8px] tabular-nums text-slate-300">{dbLabel(gain)} dB</div>
+      <div className="shrink-0 text-center font-mono text-[11px] tabular-nums text-slate-300">{dbLabel(gain)} dB</div>
       <div className="h-5 shrink-0" />
     </div>
   )
@@ -1260,6 +1260,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
 
   const clearTimes = useCallback(() => {
     if (!project) return
+    if (!window.confirm('¿Borrar los tiempos de sincronización de todas las líneas?')) return
     patchProject({ cues: project.cues.map((cue) => ({ ...cue, startMs: -1, endMs: undefined })) })
     setSyncIndex(0)
     setStatus('Tiempos borrados.')
@@ -1278,6 +1279,8 @@ export function MultitrackTab({ onSend, active = true }: Props) {
   }
 
   const removeShow = (id: string) => {
+    const show = data.multitrackShows.find((item) => item.id === id)
+    if (!window.confirm(`¿Eliminar el show “${show?.name ?? ''}”?`)) return
     setData((current) => ({ ...current, multitrackShows: current.multitrackShows.filter((show) => show.id !== id) }))
     if (showId === id) setShowId(null)
   }
@@ -1345,6 +1348,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
 
   const removeProject = () => {
     if (!project) return
+    if (!window.confirm(`¿Eliminar el proyecto “${project.name}” con sus pistas y tiempos?`)) return
     engineRef.current?.dispose()
     engineRef.current = null
     const remaining = data.multitracks.filter((item) => item.id !== project.id)
@@ -1602,16 +1606,16 @@ export function MultitrackTab({ onSend, active = true }: Props) {
           type="button"
           onClick={() => setBrowserOpen((value) => !value)}
           className={cx(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-black/50',
-            browserOpen ? 'bg-accent-500/15 text-accent-300' : 'bg-black/20 text-slate-500 hover:text-slate-200',
+            'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/50',
+            browserOpen ? 'bg-accent-500/15 text-accent-300' : 'bg-black/20 text-slate-400 hover:text-slate-200',
           )}
-          title={browserOpen ? 'Ocultar navegador' : 'Mostrar navegador'}
+          aria-label={browserOpen ? 'Ocultar navegador' : 'Mostrar navegador'} title={browserOpen ? 'Ocultar navegador' : 'Mostrar navegador'}
         >
           <PanelLeft size={15} />
         </button>
 
         <div className="flex min-w-0 max-w-[200px] flex-col">
-          <span className="text-[7px] font-bold uppercase tracking-[0.3em] text-slate-500">Multitrack</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-slate-400">Multitrack</span>
           <span data-testid="mt-title" className="truncate text-[12px] font-bold leading-tight text-slate-100">
             {project?.name ?? 'Sin proyecto'}
           </span>
@@ -1619,14 +1623,14 @@ export function MultitrackTab({ onSend, active = true }: Props) {
 
         <div className="h-8 w-px shrink-0 bg-black/40" />
 
-        <div className="flex shrink-0 items-center gap-0.5 rounded-md border border-black/50 bg-black/25 p-0.5">
-          <button type="button" className={tbtn} title="Ir al inicio" onClick={() => seek(0)} disabled={!project?.stems.length}>
+        <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-black/50 bg-black/25 p-0.5">
+          <button type="button" className={tbtn} aria-label="Ir al inicio" title="Ir al inicio" onClick={() => seek(0)} disabled={!project?.stems.length}>
             <SkipBack size={13} />
           </button>
           <button
             type="button"
             className={tbtn}
-            title="Retroceder 5 s"
+            aria-label="Retroceder 5 s" title="Retroceder 5 s"
             onClick={() => seek(transportStore.snapshot.positionMs - 5000)}
             disabled={!project?.stems.length}
           >
@@ -1637,9 +1641,9 @@ export function MultitrackTab({ onSend, active = true }: Props) {
             data-testid="mt-play"
             onClick={togglePlay}
             disabled={!project?.stems.length || loading}
-            title={playing ? 'Pausa (Espacio)' : 'Reproducir (Espacio)'}
+            aria-label={playing ? 'Pausa (Espacio)' : 'Reproducir (Espacio)'} title={playing ? 'Pausa (Espacio)' : 'Reproducir (Espacio)'}
             className={cx(
-              'flex h-9 w-11 items-center justify-center rounded-md border shadow-sm transition disabled:opacity-40',
+              'flex h-9 w-11 items-center justify-center rounded-lg border shadow-sm transition disabled:opacity-40',
               playing
                 ? 'border-amber-300/60 bg-gradient-to-b from-amber-300 to-amber-500 text-black'
                 : 'border-emerald-300/50 bg-gradient-to-b from-emerald-400 to-emerald-600 text-black hover:from-emerald-300',
@@ -1647,13 +1651,13 @@ export function MultitrackTab({ onSend, active = true }: Props) {
           >
             {playing ? <Pause size={16} /> : <Play size={16} />}
           </button>
-          <button type="button" className={tbtn} title="Detener" onClick={stop} disabled={!project?.stems.length}>
+          <button type="button" className={tbtn} aria-label="Detener" title="Detener" onClick={stop} disabled={!project?.stems.length}>
             <Square size={11} />
           </button>
           <button
             type="button"
             className={tbtn}
-            title="Avanzar 5 s"
+            aria-label="Avanzar 5 s" title="Avanzar 5 s"
             onClick={() => seek(transportStore.snapshot.positionMs + 5000)}
             disabled={!project?.stems.length}
           >
@@ -1662,7 +1666,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
           <button
             type="button"
             className={tbtn}
-            title="Siguiente canción del show"
+            aria-label="Siguiente canción del show" title="Siguiente canción del show"
             onClick={() => jumpProject(1)}
             disabled={!activeShow?.projectIds.length}
           >
@@ -1671,18 +1675,18 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         </div>
 
         {/* Pantalla de tiempo */}
-        <div className="flex h-11 shrink-0 flex-col justify-center rounded-md border border-black/70 bg-[#080a0c] px-3 shadow-[inset_0_2px_8px_rgba(0,0,0,0.8)]">
+        <div className="flex h-11 shrink-0 flex-col justify-center rounded-lg border border-black/70 bg-[#080a0c] px-3 shadow-[inset_0_2px_8px_rgba(0,0,0,0.8)]">
           <TimeReadout durationMs={durationMs} timeMode={timeMode} bpm={project?.bpm ?? 120} />
-          <div className="mt-1 flex items-center gap-1.5 text-[8px] uppercase tracking-wider text-slate-500">
+          <div className="mt-1 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-400">
             <button
               type="button"
               onClick={() => setTimeMode((mode) => (mode === 'time' ? 'bars' : 'time'))}
               className="font-bold text-slate-400 hover:text-accent-300"
-              title="Cambiar entre tiempo y compases"
+              aria-label="Cambiar entre tiempo y compases" title="Cambiar entre tiempo y compases"
             >
               {timeMode === 'time' ? 'Tiempo' : 'Compases'}
             </button>
-            <span className="text-slate-600">/ {formatTime(durationMs)}</span>
+            <span className="text-slate-500">/ {formatTime(durationMs)}</span>
           </div>
         </div>
 
@@ -1693,14 +1697,14 @@ export function MultitrackTab({ onSend, active = true }: Props) {
             onClick={openAudioDialog}
             title={`Tarjeta de audio del multitrack: ${audioLabel}`}
             className={cx(
-              'flex h-8 max-w-[168px] shrink-0 items-center gap-1.5 rounded-md border px-2 transition',
+              'flex h-8 max-w-[168px] shrink-0 items-center gap-1.5 rounded-lg border px-2 transition',
               audioMissing
                 ? 'border-amber-500/50 bg-amber-500/10 text-amber-300'
                 : 'border-black/50 bg-black/20 text-slate-400 hover:border-white/15 hover:text-white',
             )}
           >
             <Volume2 size={13} className={audioMissing ? 'text-amber-300' : 'text-emerald-400'} />
-            <span className="hidden truncate text-[9px] font-semibold uppercase tracking-wide min-[1180px]:block">
+            <span className="hidden truncate text-[11px] font-semibold uppercase tracking-wide min-[1180px]:block">
               {audioLabel}
             </span>
           </button>
@@ -1740,8 +1744,8 @@ export function MultitrackTab({ onSend, active = true }: Props) {
             </MiniField>
           </div>
 
-          <div className="hidden items-center gap-1.5 rounded-md border border-black/50 bg-black/20 px-2 py-1 min-[1150px]:flex">
-            <span className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Master</span>
+          <div className="hidden items-center gap-1.5 rounded-lg border border-black/50 bg-black/20 px-2 py-1 min-[1150px]:flex">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Master</span>
             <input
               type="range"
               min={0}
@@ -1753,7 +1757,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
               className="h-1 w-20 accent-accent-400"
               title={`Master ${dbLabel(project?.masterGain ?? 1)} dB`}
             />
-            <span className="w-9 font-mono text-[9px] text-slate-400">{dbLabel(project?.masterGain ?? 1)}</span>
+            <span className="w-9 font-mono text-[11px] text-slate-400">{dbLabel(project?.masterGain ?? 1)}</span>
             <MasterMeter className="w-16" />
           </div>
 
@@ -1761,10 +1765,10 @@ export function MultitrackTab({ onSend, active = true }: Props) {
             type="button"
             onClick={() => setDockOpen((value) => !value)}
             className={cx(
-              'flex h-8 w-8 items-center justify-center rounded-md border',
-              dockOpen ? 'border-accent-500/50 bg-accent-500/15 text-accent-300' : 'border-black/50 bg-black/20 text-slate-500',
+              'flex h-8 w-8 items-center justify-center rounded-lg border',
+              dockOpen ? 'border-accent-500/50 bg-accent-500/15 text-accent-300' : 'border-black/50 bg-black/20 text-slate-400',
             )}
-            title={dockOpen ? 'Ocultar panel inferior' : 'Mostrar panel inferior'}
+            aria-label={dockOpen ? 'Ocultar panel inferior' : 'Mostrar panel inferior'} title={dockOpen ? 'Ocultar panel inferior' : 'Mostrar panel inferior'}
           >
             <PanelBottom size={14} />
           </button>
@@ -1776,7 +1780,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         <button
           type="button"
           className={ttbtn}
-          title="Añadir stems"
+          aria-label="Añadir stems" title="Añadir stems"
           disabled={!project}
           onClick={() => void importStems()}
         >
@@ -1799,7 +1803,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         <button
           type="button"
           className={cx(ttbtn, snap && 'border-accent-500/40 bg-accent-500/15 text-accent-300')}
-          title="Ajuste a la rejilla al saltar"
+          aria-label="Ajuste a la rejilla al saltar" title="Ajuste a la rejilla al saltar"
           onClick={() => setSnap((value) => !value)}
         >
           <Magnet size={12} />
@@ -1807,7 +1811,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         <button
           type="button"
           className={cx(ttbtn, showGrid && 'border-accent-500/40 bg-accent-500/15 text-accent-300')}
-          title="Mostrar rejilla"
+          aria-label="Mostrar rejilla" title="Mostrar rejilla"
           onClick={() => setShowGrid((value) => !value)}
         >
           <Grid3x3 size={12} />
@@ -1815,7 +1819,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         <button
           type="button"
           className={cx(ttbtn, follow && 'border-accent-500/40 bg-accent-500/15 text-accent-300')}
-          title="Seguir al reproducir"
+          aria-label="Seguir al reproducir" title="Seguir al reproducir"
           onClick={() => setFollow((value) => !value)}
         >
           <Crosshair size={12} />
@@ -1827,15 +1831,15 @@ export function MultitrackTab({ onSend, active = true }: Props) {
           type="button"
           className={ttbtn}
           onClick={() => setZoom((value) => Math.max(1, Math.round((value - 0.25) * 100) / 100))}
-          title="Alejar"
+          aria-label="Alejar" title="Alejar"
         >
           <ZoomOut size={12} />
         </button>
         <button
           type="button"
           onClick={() => setZoom(1)}
-          className="w-9 rounded-[3px] border border-transparent font-mono text-[9px] text-slate-400 transition hover:border-white/10 hover:bg-white/10 hover:text-white"
-          title="Ajustar a la ventana"
+          className="w-9 rounded-[3px] border border-transparent font-mono text-[11px] text-slate-400 transition hover:border-white/10 hover:bg-white/10 hover:text-white"
+          aria-label="Ajustar a la ventana" title="Ajustar a la ventana"
         >
           {zoom.toFixed(2)}×
         </button>
@@ -1843,7 +1847,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
           type="button"
           className={ttbtn}
           onClick={() => setZoom((value) => Math.min(8, Math.round((value + 0.25) * 100) / 100))}
-          title="Acercar"
+          aria-label="Acercar" title="Acercar"
         >
           <ZoomIn size={12} />
         </button>
@@ -1865,13 +1869,13 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         <button
           type="button"
           className={cx(ttbtn, timeMode === 'bars' && 'border-accent-500/40 bg-accent-500/15 text-accent-300')}
-          title="Mostrar compases en la regla"
+          aria-label="Mostrar compases en la regla" title="Mostrar compases en la regla"
           onClick={() => setTimeMode((mode) => (mode === 'time' ? 'bars' : 'time'))}
         >
           <Ruler size={12} />
         </button>
 
-        <span className="ml-auto hidden truncate pr-2 font-mono text-[8px] text-slate-500 min-[900px]:block">
+        <span className="ml-auto hidden truncate pr-2 font-mono text-[11px] text-slate-400 min-[900px]:block">
           Espacio: reproduce o marca · ←/→ ±5 s · Inicio: al principio
         </span>
       </div>
@@ -1880,7 +1884,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         {/* Navegador lateral */}
         {browserOpen && (
           <aside className="flex w-[228px] shrink-0 flex-col border-r border-black/60 bg-[#191b1e]">
-            <div className="flex h-8 shrink-0 items-stretch border-b border-black/60 bg-[#1e2024] text-[8px] font-bold uppercase tracking-wider">
+            <div className="flex h-8 shrink-0 items-stretch border-b border-black/60 bg-[#1e2024] text-[11px] font-bold uppercase tracking-wider">
               {(
                 [
                   ['projects', 'Proyectos'],
@@ -1896,7 +1900,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                     'flex-1 border-r border-black/40 transition',
                     browserTab === tab
                       ? 'bg-[#2b2e34] text-accent-300 shadow-[inset_0_-2px_0_#2f9cf4]'
-                      : 'text-slate-500 hover:bg-white/5 hover:text-slate-300',
+                      : 'text-slate-400 hover:bg-white/5 hover:text-slate-300',
                   )}
                 >
                   {label}
@@ -1906,10 +1910,10 @@ export function MultitrackTab({ onSend, active = true }: Props) {
 
             {browserTab === 'projects' && (
               <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
-                <div className="rounded-md border border-cab-700 bg-cab-900 p-2">
+                <div className="rounded-lg border border-cab-700 bg-cab-900 p-2">
                   <Field label="Nuevo desde canción">
                     <select
-                      className={`${inputClass} h-7 py-0 text-[10px]`}
+                      className={`${inputClass} h-7 py-0 text-[11px]`}
                       value={newSongId}
                       onChange={(event) => setNewSongId(event.target.value)}
                     >
@@ -1921,12 +1925,12 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       <option value="">Sin letra</option>
                     </select>
                   </Field>
-                  <Btn variant="primary" className="mt-1.5 h-7 w-full text-[10px]" onClick={createProject}>
+                  <Btn variant="primary" className="mt-1.5 h-7 w-full text-[11px]" onClick={createProject}>
                     <Plus size={11} /> Crear proyecto
                   </Btn>
                 </div>
 
-                <div className="text-[8px] font-bold uppercase tracking-widest text-slate-500">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
                   Proyectos · {data.multitracks.length}
                 </div>
                 <div className="space-y-1">
@@ -1943,20 +1947,20 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                           setStatus('')
                         }}
                         className={cx(
-                          'w-full rounded-md border px-2 py-1.5 text-left transition',
+                          'w-full rounded-lg border px-2 py-1.5 text-left transition',
                           selected
                             ? 'border-accent-500/70 bg-accent-500/10'
                             : 'border-cab-700 bg-cab-900 hover:border-cab-600',
                         )}
                       >
                         <div className="flex items-center gap-1.5">
-                          <Music2 size={11} className={selected ? 'text-accent-300' : 'text-slate-500'} />
-                          <span className={cx('min-w-0 flex-1 truncate text-[10px] font-semibold', selected ? 'text-white' : 'text-slate-300')}>
+                          <Music2 size={11} className={selected ? 'text-accent-300' : 'text-slate-400'} />
+                          <span className={cx('min-w-0 flex-1 truncate text-[11px] font-semibold', selected ? 'text-white' : 'text-slate-300')}>
                             {item.name}
                           </span>
                           {item.id === playingProjectId && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
                         </div>
-                        <div className="mt-0.5 text-[8px] text-slate-500">
+                        <div className="mt-0.5 text-[11px] text-slate-400">
                           {item.stems.length} pistas · {timed}/{item.cues.length} líneas
                         </div>
                         {item.stems.length > 0 && (
@@ -1974,17 +1978,17 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                     )
                   })}
                   {!data.multitracks.length && (
-                    <div className="rounded-md border border-dashed border-cab-700 p-3 text-center text-[9px] leading-relaxed text-slate-500">
+                    <div className="rounded-lg border border-dashed border-cab-700 p-3 text-center text-[11px] leading-relaxed text-slate-400">
                       Crea un proyecto y añade los stems de la canción.
                     </div>
                   )}
                 </div>
 
                 <div className="mt-auto space-y-1 pt-2">
-                  <Btn className="h-7 w-full text-[10px]" disabled={!project} onClick={() => void importStems()}>
+                  <Btn className="h-7 w-full text-[11px]" disabled={!project} onClick={() => void importStems()}>
                     <Upload size={11} /> Añadir stems
                   </Btn>
-                  <Btn variant="danger" className="h-7 w-full text-[10px]" disabled={!project} onClick={removeProject}>
+                  <Btn variant="danger" className="h-7 w-full text-[11px]" disabled={!project} onClick={removeProject}>
                     <Trash2 size={11} /> Eliminar proyecto
                   </Btn>
                 </div>
@@ -1995,7 +1999,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
               <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
                 <Btn
                   variant="primary"
-                  className="h-7 w-full text-[10px]"
+                  className="h-7 w-full text-[11px]"
                   disabled={!data.multitracks.length}
                   onClick={createShow}
                 >
@@ -2011,38 +2015,38 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                         type="button"
                         onClick={() => setShowId(show.id)}
                         className={cx(
-                          'w-full rounded-md border px-2 py-1.5 text-left transition',
+                          'w-full rounded-lg border px-2 py-1.5 text-left transition',
                           selected
                             ? 'border-accent-500/70 bg-accent-500/10'
                             : 'border-cab-700 bg-cab-900 hover:border-cab-600',
                         )}
                       >
                         <div className="flex items-center gap-1.5">
-                          <ListMusic size={11} className={selected ? 'text-accent-300' : 'text-slate-500'} />
-                          <span className="min-w-0 flex-1 truncate text-[10px] font-semibold text-slate-200">{show.name}</span>
+                          <ListMusic size={11} className={selected ? 'text-accent-300' : 'text-slate-400'} />
+                          <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-slate-200">{show.name}</span>
                         </div>
-                        <div className="mt-0.5 text-[8px] text-slate-500">
+                        <div className="mt-0.5 text-[11px] text-slate-400">
                           {show.projectIds.length} canciones · pausa {show.endPauseSec}s
                         </div>
                       </button>
                     )
                   })}
                   {!data.multitrackShows.length && (
-                    <div className="rounded-md border border-dashed border-cab-700 p-3 text-center text-[9px] leading-relaxed text-slate-500">
+                    <div className="rounded-lg border border-dashed border-cab-700 p-3 text-center text-[11px] leading-relaxed text-slate-400">
                       Un show encadena varias canciones y avanza solo al terminar cada una.
                     </div>
                   )}
                 </div>
 
                 {activeShow && (
-                  <div className="rounded-md border border-cab-700 bg-cab-900 p-2">
+                  <div className="rounded-lg border border-cab-700 bg-cab-900 p-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[8px] font-bold uppercase tracking-widest text-slate-400">Show activo</span>
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Show activo</span>
                       <button
                         type="button"
                         onClick={() => removeShow(activeShow.id)}
-                        className="text-slate-500 hover:text-red-400"
-                        title="Eliminar show"
+                        className="text-slate-400 hover:text-red-400"
+                        aria-label="Eliminar show" title="Eliminar show"
                       >
                         <X size={11} />
                       </button>
@@ -2052,7 +2056,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       value={activeShow.name}
                       onChange={(event) => patchShow(activeShow.id, { name: event.target.value })}
                     />
-                    <label className="mt-1.5 flex items-center gap-1.5 text-[9px] text-slate-400">
+                    <label className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-400">
                       <input
                         type="checkbox"
                         className="accent-accent-500"
@@ -2061,7 +2065,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       />
                       Autoavance al terminar
                     </label>
-                    <label className="mt-1 flex items-center justify-between gap-1 text-[9px] text-slate-400">
+                    <label className="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-400">
                       Pausa al final
                       <input
                         type="number"
@@ -2075,19 +2079,19 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       />
                     </label>
 
-                    <div className="mt-2 text-[8px] font-bold uppercase tracking-widest text-slate-500">Orden</div>
+                    <div className="mt-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">Orden</div>
                     <div className="mt-1 space-y-0.5">
                       {activeShow.projectIds.map((pid, index) => {
                         const item = data.multitracks.find((candidate) => candidate.id === pid)
                         return (
-                          <div key={`${pid}-${index}`} className="flex items-center gap-1 rounded px-1 py-0.5 text-[9px] hover:bg-white/5">
-                            <span className="w-4 shrink-0 text-right font-mono text-[8px] text-slate-500">{index + 1}</span>
+                          <div key={`${pid}-${index}`} className="flex items-center gap-1 rounded px-1 py-0.5 text-[11px] hover:bg-white/5">
+                            <span className="w-4 shrink-0 text-right font-mono text-[11px] text-slate-400">{index + 1}</span>
                             <span className="min-w-0 flex-1 truncate text-slate-300">{item?.name ?? '—'}</span>
                             <button
                               type="button"
                               onClick={() => moveProjectInShow(activeShow.id, index, index - 1)}
                               disabled={index === 0}
-                              className="text-slate-500 hover:text-white disabled:opacity-30"
+                              className="text-slate-400 hover:text-white disabled:opacity-30"
                             >
                               <ChevronUp size={9} />
                             </button>
@@ -2095,14 +2099,14 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                               type="button"
                               onClick={() => moveProjectInShow(activeShow.id, index, index + 1)}
                               disabled={index >= activeShow.projectIds.length - 1}
-                              className="text-slate-500 hover:text-white disabled:opacity-30"
+                              className="text-slate-400 hover:text-white disabled:opacity-30"
                             >
                               <ChevronDown size={9} />
                             </button>
                             <button
                               type="button"
                               onClick={() => removeProjectFromShow(activeShow.id, pid)}
-                              className="text-slate-500 hover:text-red-400"
+                              className="text-slate-400 hover:text-red-400"
                             >
                               <X size={9} />
                             </button>
@@ -2133,9 +2137,9 @@ export function MultitrackTab({ onSend, active = true }: Props) {
 
             {browserTab === 'network' && (
               <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
-                <div className="rounded-md border border-cab-700 bg-cab-900 p-2">
+                <div className="rounded-lg border border-cab-700 bg-cab-900 p-2">
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wide text-slate-400">
+                    <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
                       <Wifi size={11} className="text-accent-400" /> Enlace con la cabina
                     </span>
                     <span
@@ -2145,7 +2149,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       )}
                     />
                   </div>
-                  <label className="flex items-center gap-1.5 text-[9px] text-slate-300">
+                  <label className="flex items-center gap-1.5 text-[11px] text-slate-300">
                     <input
                       type="checkbox"
                       className="accent-accent-500"
@@ -2156,7 +2160,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                   </label>
                   <Field label="URL de la cabina">
                     <input
-                      className={`${inputClass} h-7 py-0 text-[10px]`}
+                      className={`${inputClass} h-7 py-0 text-[11px]`}
                       placeholder="http://192.168.1.10:8080"
                       value={remote.url}
                       onChange={(event) => setRemote({ url: event.target.value })}
@@ -2165,7 +2169,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                   </Field>
                   <Field label="Token (cabina)">
                     <input
-                      className={`${inputClass} h-7 py-0 text-[10px]`}
+                      className={`${inputClass} h-7 py-0 text-[11px]`}
                       placeholder="Token opcional"
                       value={remote.token}
                       onChange={(event) => setRemote({ token: event.target.value })}
@@ -2173,15 +2177,15 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                     />
                   </Field>
                   <Btn
-                    className="mt-1 h-7 w-full text-[10px]"
+                    className="mt-1 h-7 w-full text-[11px]"
                     variant="subtle"
                     disabled={!remote.enabled || !remote.url.trim() || testingRemote}
                     onClick={() => void testRemote()}
                   >
                     <Wifi size={10} /> {testingRemote ? 'Probando…' : 'Probar conexión'}
                   </Btn>
-                  {remoteStatus && <div className="mt-1 text-[8px] leading-relaxed text-slate-400">{remoteStatus.message}</div>}
-                  <label className="mt-1.5 flex items-center gap-1.5 text-[9px] text-slate-300">
+                  {remoteStatus && <div className="mt-1 text-[11px] leading-relaxed text-slate-400">{remoteStatus.message}</div>}
+                  <label className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-300">
                     <input
                       type="checkbox"
                       className="accent-accent-500"
@@ -2191,7 +2195,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                     Proyectar también en este equipo
                   </label>
                 </div>
-                <div className="text-[8px] leading-relaxed text-slate-500">
+                <div className="text-[11px] leading-relaxed text-slate-400">
                   La laptop de escenario envía solo la letra y su tiempo a la cabina. El audio nunca viaja por la red.
                 </div>
               </div>
@@ -2205,14 +2209,14 @@ export function MultitrackTab({ onSend, active = true }: Props) {
             {!project ? (
               <div className="flex h-full items-center justify-center p-6 text-center">
                 <div>
-                  <FolderOpen size={28} className="mx-auto mb-2 text-slate-600" />
+                  <FolderOpen size={28} className="mx-auto mb-2 text-slate-500" />
                   <div className="text-[12px] font-semibold text-slate-300">Sin proyecto multitrack</div>
-                  <div className="mx-auto mt-1 max-w-[280px] text-[10px] leading-relaxed text-slate-500">
+                  <div className="mx-auto mt-1 max-w-[280px] text-[11px] leading-relaxed text-slate-400">
                     Elige una canción en el navegador y crea un proyecto para cargar sus stems.
                   </div>
                   <Btn
                     variant="primary"
-                    className="mt-3 h-8 text-[10px]"
+                    className="mt-3 h-8 text-[11px]"
                     onClick={() => {
                       setBrowserOpen(true)
                       setBrowserTab('projects')
@@ -2232,13 +2236,13 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                     className="flex w-52 shrink-0 flex-col overflow-y-auto overflow-x-hidden border-r border-black/70 bg-[#1f2227] [scrollbar-width:thin]"
                   >
                     <div className="flex h-6 shrink-0 items-center justify-between border-b border-black/70 bg-[#24272c] px-2">
-                      <span className="text-[8px] font-bold uppercase tracking-widest text-slate-500">Pistas</span>
-                      <span className="font-mono text-[8px] text-slate-600">{project.stems.length}</span>
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Pistas</span>
+                      <span className="font-mono text-[11px] text-slate-500">{project.stems.length}</span>
                     </div>
                     <div className="flex h-8 shrink-0 items-center gap-1 border-b border-black/60 bg-[#24272c] px-2">
-                      <span className="text-[8px] font-bold uppercase tracking-widest text-slate-500">Mix</span>
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Mix</span>
                       <MasterMeter className="ml-auto w-14" />
-                      <MasterLevelText className="w-6 text-right font-mono text-[8px] text-slate-500" />
+                      <MasterLevelText className="w-6 text-right font-mono text-[11px] text-slate-400" />
                     </div>
 
                     {project.stems.map((stem, index) => (
@@ -2250,26 +2254,26 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                         <span className="w-1 shrink-0" style={{ background: roleOf(stem.role).hex }} />
                         <div className="flex min-w-0 flex-1 flex-col justify-center gap-[3px] px-1.5 py-0.5">
                           <div className="flex items-center gap-1">
-                            <span className="flex h-3.5 w-4 shrink-0 items-center justify-center rounded-[2px] bg-black/45 font-mono text-[8px] font-bold tabular-nums text-slate-400">
+                            <span className="flex h-3.5 w-4 shrink-0 items-center justify-center rounded-[2px] bg-black/45 font-mono text-[11px] font-bold tabular-nums text-slate-400">
                               {String(index + 1).padStart(2, '0')}
                             </span>
-                            <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-none text-slate-100" title={stem.name}>
+                            <span className="min-w-0 flex-1 truncate text-[11px] font-semibold leading-none text-slate-100" title={stem.name}>
                               {stem.name}
                             </span>
                             <span className="flex shrink-0 gap-px opacity-0 transition group-hover:opacity-100">
                               <button
                                 type="button"
                                 onClick={() => moveStem(stem.id, -1)}
-                                className="text-slate-500 hover:text-white"
-                                title="Subir pista"
+                                className="text-slate-400 hover:text-white"
+                                aria-label="Subir pista" title="Subir pista"
                               >
                                 <ChevronUp size={9} />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => moveStem(stem.id, 1)}
-                                className="text-slate-500 hover:text-white"
-                                title="Bajar pista"
+                                className="text-slate-400 hover:text-white"
+                                aria-label="Bajar pista" title="Bajar pista"
                               >
                                 <ChevronDown size={9} />
                               </button>
@@ -2277,8 +2281,8 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                             <button
                               type="button"
                               onClick={() => removeStem(stem.id)}
-                              className="shrink-0 text-slate-600 transition hover:text-red-400"
-                              title="Quitar pista"
+                              className="shrink-0 text-slate-500 transition hover:text-red-400"
+                              aria-label="Quitar pista" title="Quitar pista"
                             >
                               <X size={10} />
                             </button>
@@ -2288,7 +2292,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                               type="button"
                               onClick={() => patchStem(stem.id, { muted: !stem.muted })}
                               className={cx(
-                                'h-4 w-5 shrink-0 rounded-[2px] border text-[8px] font-black leading-none transition',
+                                'h-4 w-5 shrink-0 rounded-[2px] border text-[11px] font-black leading-none transition',
                                 stem.muted
                                   ? 'border-red-400/60 bg-red-500 text-white'
                                   : 'border-black/60 bg-black/30 text-slate-400 hover:text-slate-100',
@@ -2301,7 +2305,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                               type="button"
                               onClick={() => patchStem(stem.id, { solo: !stem.solo })}
                               className={cx(
-                                'h-4 w-5 shrink-0 rounded-[2px] border text-[8px] font-black leading-none transition',
+                                'h-4 w-5 shrink-0 rounded-[2px] border text-[11px] font-black leading-none transition',
                                 stem.solo
                                   ? 'border-amber-300/60 bg-amber-400 text-black'
                                   : 'border-black/60 bg-black/30 text-slate-400 hover:text-slate-100',
@@ -2320,13 +2324,13 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                               className="h-1 min-w-0 flex-1 accent-emerald-400"
                               title={`Volumen ${dbLabel(stem.gain)} dB`}
                             />
-                            <span className="w-7 shrink-0 text-right font-mono text-[8px] tabular-nums text-slate-400">
+                            <span className="w-7 shrink-0 text-right font-mono text-[11px] tabular-nums text-slate-400">
                               {dbLabel(stem.gain)}
                             </span>
                             <TrackVu id={stem.id} className="h-3.5 w-1 shrink-0" />
                           </div>
                           <div className="flex items-center gap-1">
-                            <span className="shrink-0 text-[7px] font-bold uppercase tracking-wider text-slate-600">Pan</span>
+                            <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-500">Pan</span>
                             <input
                               type="range"
                               min={-1}
@@ -2346,7 +2350,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       <button
                         type="button"
                         onClick={() => void importStems()}
-                        className="flex items-center gap-1 text-[9px] font-semibold text-accent-400 hover:text-accent-300"
+                        className="flex items-center gap-1 text-[11px] font-semibold text-accent-400 hover:text-accent-300"
                       >
                         <Plus size={10} /> Añadir pista
                       </button>
@@ -2400,7 +2404,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                             className="pointer-events-none absolute inset-y-0 border-l border-white/15"
                             style={{ left: pct(tick.ms) }}
                           >
-                            <span className="absolute left-1 top-0.5 font-mono text-[8px] text-slate-400">{tick.label}</span>
+                            <span className="absolute left-1 top-0.5 font-mono text-[11px] text-slate-400">{tick.label}</span>
                           </div>
                         ))}
                         {project.cues
@@ -2425,7 +2429,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       <div className="relative h-8 border-b border-black/60 bg-[#1d2025]">
                         <div className="absolute inset-x-0 bottom-[2px] top-[2px] overflow-hidden rounded-[3px] border border-white/[0.12] bg-white/[0.03]">
                           <WaveLane peaks={peaks} color="#5b6470" />
-                          <span className="pointer-events-none absolute left-1.5 top-0.5 text-[7px] font-bold uppercase tracking-widest text-slate-500">
+                          <span className="pointer-events-none absolute left-1.5 top-0.5 text-[11px] font-bold uppercase tracking-widest text-slate-400">
                             Mix
                           </span>
                         </div>
@@ -2442,7 +2446,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                             style={{ background: `${roleOf(stem.role).hex}12` }}
                           >
                             <WaveLane peaks={stemPeaks[stem.id] ?? null} color={roleOf(stem.role).hex} dimmed={stem.muted} />
-                            <span className="pointer-events-none absolute left-1 top-0.5 truncate text-[7px] font-bold uppercase tracking-wider text-white/45">
+                            <span className="pointer-events-none absolute left-1 top-0.5 truncate text-[11px] font-bold uppercase tracking-wider text-white/45">
                               {stem.name}
                             </span>
                           </div>
@@ -2486,10 +2490,10 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       {!project.stems.length && (
                         <div className="absolute inset-x-0 bottom-0 top-6 flex items-center justify-center">
                           <div className="rounded-lg border border-dashed border-cab-600 bg-cab-900/85 p-4 text-center">
-                            <Upload size={20} className="mx-auto mb-1 text-slate-500" />
-                            <div className="text-[10px] font-semibold text-slate-300">Añade los stems (WAV, FLAC o MP3)</div>
-                            <div className="mt-0.5 text-[9px] text-slate-500">Cada archivo se convierte en una pista sincronizada.</div>
-                            <Btn className="mt-2 h-7 text-[10px]" onClick={() => void importStems()}>
+                            <Upload size={20} className="mx-auto mb-1 text-slate-400" />
+                            <div className="text-[11px] font-semibold text-slate-300">Añade los stems (WAV, FLAC o MP3)</div>
+                            <div className="mt-0.5 text-[11px] text-slate-400">Cada archivo se convierte en una pista sincronizada.</div>
+                            <Btn className="mt-2 h-7 text-[11px]" onClick={() => void importStems()}>
                               <Upload size={11} /> Añadir stems
                             </Btn>
                           </div>
@@ -2500,7 +2504,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                 </div>
 
                 {/* Barra de estado */}
-                <div className="flex h-5 shrink-0 items-center gap-3 border-t border-black/50 bg-[#1a1c20] px-2 text-[8px] text-slate-500">
+                <div className="flex h-5 shrink-0 items-center gap-3 border-t border-black/50 bg-[#1a1c20] px-2 text-[11px] text-slate-400">
                   <span className={cx('flex items-center gap-1', remote.enabled ? 'text-emerald-400' : '')}>
                     <Wifi size={8} /> {remote.enabled ? 'Enlace activo' : 'Enlace apagado'}
                   </span>
@@ -2516,7 +2520,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
             )}
 
             {loading && project && (
-              <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 border-b border-accent-500/40 bg-[#10202e]/95 px-3 py-1.5 text-[9px] text-accent-200 backdrop-blur">
+              <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 border-b border-accent-500/40 bg-[#10202e]/95 px-3 py-1.5 text-[11px] text-accent-200 backdrop-blur">
                 <RefreshCw size={10} className="animate-spin" />
                 Cargando {progress.loaded}/{progress.total} {progress.name && `· ${progress.name}`}
                 <div className="ml-auto h-1 w-40 overflow-hidden rounded-full bg-black/50">
@@ -2571,7 +2575,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                   setDockOpen(true)
                 }}
               />
-              <div className="ml-auto flex items-center gap-2 pr-1 text-[8px] text-slate-500">
+              <div className="ml-auto flex items-center gap-2 pr-1 text-[11px] text-slate-400">
                 <span className="hidden sm:inline">
                   {project?.stems.length ?? 0} pistas · {memoryMb} MB
                 </span>
@@ -2579,7 +2583,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                   type="button"
                   onClick={() => setDockOpen((value) => !value)}
                   className="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-white/10 hover:text-white"
-                  title={dockOpen ? 'Ocultar panel' : 'Mostrar panel'}
+                  aria-label={dockOpen ? 'Ocultar panel' : 'Mostrar panel'} title={dockOpen ? 'Ocultar panel' : 'Mostrar panel'}
                 >
                   {dockOpen ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
                 </button>
@@ -2591,19 +2595,19 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                 {/* Mezcladora: siempre visible abajo, por canales */}
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                   <div className="flex h-5 shrink-0 items-center gap-2 border-b border-black/50 bg-[#202327] px-2">
-                    <SlidersHorizontal size={9} className="text-slate-500" />
-                    <span className="text-[8px] font-bold uppercase tracking-widest text-slate-500">Mezcladora</span>
-                    <span className="font-mono text-[8px] text-slate-600">{project?.stems.length ?? 0} canales</span>
+                    <SlidersHorizontal size={9} className="text-slate-400" />
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Mezcladora</span>
+                    <span className="font-mono text-[11px] text-slate-500">{project?.stems.length ?? 0} canales</span>
                     <button
                       type="button"
                       onClick={clearMuteSolo}
                       disabled={!project?.stems.some((stem) => stem.muted || stem.solo)}
-                      className="rounded-[2px] border border-black/50 bg-black/20 px-1.5 text-[7px] font-bold uppercase tracking-wide text-slate-500 transition hover:text-slate-200 disabled:opacity-30"
-                      title="Quitar todos los mute y solo"
+                      className="rounded-[2px] border border-black/50 bg-black/20 px-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400 transition hover:text-slate-200 disabled:opacity-30"
+                      aria-label="Quitar todos los mute y solo" title="Quitar todos los mute y solo"
                     >
                       Limpiar M/S
                     </button>
-                    <span className="ml-auto font-mono text-[8px] text-slate-500">
+                    <span className="ml-auto font-mono text-[11px] text-slate-400">
                       Master {dbLabel(project?.masterGain ?? 1)} dB
                     </span>
                   </div>
@@ -2618,7 +2622,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                     ))}
 
                     {project && !project.stems.length && (
-                      <div className="flex flex-1 items-center justify-center text-[10px] text-slate-500">
+                      <div className="flex flex-1 items-center justify-center text-[11px] text-slate-400">
                         Añade stems para ver los canales.
                       </div>
                     )}
@@ -2644,7 +2648,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                   <div className="flex h-full min-h-0 flex-col gap-1.5 p-2">
                     {syncMode ? (
                       <div className="rounded border border-accent-500/50 bg-accent-500/10 p-1.5">
-                        <div className="flex items-center justify-between text-[8px] font-bold uppercase tracking-wider text-accent-300">
+                        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-accent-300">
                           <span>Sincronizando</span>
                           <span>
                             {syncIndex + 1}/{project?.cues.length ?? 0}
@@ -2653,9 +2657,9 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                         <div className="mt-0.5 line-clamp-1 min-h-[16px] text-[11px] font-bold leading-snug text-white">
                           {currentCue?.text ?? 'Fin de la letra'}
                         </div>
-                        {nextCue && <div className="truncate text-[8px] text-slate-400">Siguiente: {nextCue.text}</div>}
+                        {nextCue && <div className="truncate text-[11px] text-slate-400">Siguiente: {nextCue.text}</div>}
                         <div className="mt-1 flex gap-1">
-                          <Btn variant="primary" className="h-6 flex-1 text-[9px]" onClick={markCue}>
+                          <Btn variant="primary" className="h-6 flex-1 text-[11px]" onClick={markCue}>
                             <Crosshair size={10} /> Marcar
                           </Btn>
                           <Btn
@@ -2665,7 +2669,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                           >
                             <ChevronLeft size={11} />
                           </Btn>
-                          <Btn className="h-6 px-2 text-[9px]" onClick={finishSync}>
+                          <Btn className="h-6 px-2 text-[11px]" onClick={finishSync}>
                             Fin
                           </Btn>
                         </div>
@@ -2674,19 +2678,19 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       <div className="grid grid-cols-2 gap-1">
                         <Btn
                           variant="primary"
-                          className="h-6 text-[9px]"
+                          className="h-6 text-[11px]"
                           onClick={startSync}
                           disabled={!project?.stems.length || !project?.cues.length}
                         >
                           <Crosshair size={10} /> Sincronizar
                         </Btn>
-                        <Btn className="h-6 text-[9px]" onClick={autoSnap} disabled={!onsets.length}>
+                        <Btn className="h-6 text-[11px]" onClick={autoSnap} disabled={!onsets.length}>
                           <Wand2 size={10} /> Autoajustar
                         </Btn>
-                        <Btn className="h-6 text-[9px]" onClick={relinkLyrics} disabled={!song}>
+                        <Btn className="h-6 text-[11px]" onClick={relinkLyrics} disabled={!song}>
                           <RefreshCw size={10} /> Releer letra
                         </Btn>
-                        <Btn className="h-6 text-[9px]" onClick={clearTimes} disabled={!project?.cues.length}>
+                        <Btn className="h-6 text-[11px]" onClick={clearTimes} disabled={!project?.cues.length}>
                           <Trash2 size={10} /> Borrar tiempos
                         </Btn>
                       </div>
@@ -2706,8 +2710,8 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                           </option>
                         ))}
                       </select>
-                      <span className="shrink-0 text-[8px] text-slate-500">{onsets.length} inicios</span>
-                      <label className="flex shrink-0 items-center gap-1 text-[9px] text-slate-400">
+                      <span className="shrink-0 text-[11px] text-slate-400">{onsets.length} inicios</span>
+                      <label className="flex shrink-0 items-center gap-1 text-[11px] text-slate-400">
                         <input
                           type="checkbox"
                           className="accent-accent-500"
@@ -2719,13 +2723,13 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                     </div>
 
                     <div className="flex items-center gap-2 rounded border border-cab-700 bg-black/30 px-2 py-1">
-                      <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wider text-emerald-300">
+                      <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-emerald-300">
                         Al aire
                       </span>
                       <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-white">
                         {displayCue?.text ?? '—'}
                       </span>
-                      <span className="shrink-0 font-mono text-[8px] text-slate-500">
+                      <span className="shrink-0 font-mono text-[11px] text-slate-400">
                         {timedCues}/{project?.cues.length ?? 0}
                       </span>
                     </div>
@@ -2748,15 +2752,15 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                               active ? 'bg-accent-500/20 text-white' : 'text-slate-300 hover:bg-white/5',
                             )}
                           >
-                            <span className="w-9 shrink-0 pt-0.5 text-right font-mono text-[8px] tabular-nums text-slate-500">
+                            <span className="w-9 shrink-0 pt-0.5 text-right font-mono text-[11px] tabular-nums text-slate-400">
                               {cue.startMs >= 0 ? formatTime(cue.startMs) : '—'}
                             </span>
-                            <span className="min-w-0 flex-1 text-[10px] leading-snug">{cue.text}</span>
+                            <span className="min-w-0 flex-1 text-[11px] leading-snug">{cue.text}</span>
                           </button>
                         )
                       })}
                       {!project?.cues.length && (
-                        <div className="p-3 text-center text-[9px] text-slate-500">
+                        <div className="p-3 text-center text-[11px] text-slate-400">
                           Este proyecto no tiene letra. Créalo desde una canción.
                         </div>
                       )}
@@ -2770,7 +2774,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       <>
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[11px] font-bold text-white">{activeShow.name}</span>
-                          <label className="flex items-center gap-1 text-[9px] text-slate-400">
+                          <label className="flex items-center gap-1 text-[11px] text-slate-400">
                             <input
                               type="checkbox"
                               className="accent-accent-500"
@@ -2779,7 +2783,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                             />
                             Autoavance
                           </label>
-                          <label className="flex items-center gap-1 text-[9px] text-slate-400">
+                          <label className="flex items-center gap-1 text-[11px] text-slate-400">
                             Pausa
                             <input
                               type="number"
@@ -2793,9 +2797,9 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                             />
                             s
                           </label>
-                          <span className="text-[9px] text-slate-500">{activeShow.projectIds.length} canciones</span>
+                          <span className="text-[11px] text-slate-400">{activeShow.projectIds.length} canciones</span>
                           <Btn
-                            className="ml-auto h-6 px-2 text-[9px]"
+                            className="ml-auto h-6 px-2 text-[11px]"
                             onClick={() => addProjectToShow(activeShow.id)}
                             disabled={activeShow.projectIds.length >= data.multitracks.length}
                           >
@@ -2811,20 +2815,20 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                               <div
                                 key={`${pid}-${index}`}
                                 className={cx(
-                                  'flex w-[176px] shrink-0 flex-col justify-between rounded-md border p-1.5',
+                                  'flex w-[176px] shrink-0 flex-col justify-between rounded-lg border p-1.5',
                                   current ? 'border-accent-500/70 bg-accent-500/10' : 'border-cab-700 bg-cab-900',
                                 )}
                               >
                                 <div className="flex items-center gap-1">
-                                  <span className="font-mono text-[8px] text-slate-500">
+                                  <span className="font-mono text-[11px] text-slate-400">
                                     {String(index + 1).padStart(2, '0')}
                                   </span>
-                                  <span className="min-w-0 flex-1 truncate text-[10px] font-bold text-slate-200">
+                                  <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-slate-200">
                                     {item?.name ?? '—'}
                                   </span>
                                   {current && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
                                 </div>
-                                <div className="text-[8px] text-slate-500">
+                                <div className="text-[11px] text-slate-400">
                                   {item
                                     ? `${item.bpm} BPM${item.key ? ` · ${item.key}` : ''} · ${item.stems.length} pistas`
                                     : 'Proyecto no encontrado'}
@@ -2833,7 +2837,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                                   <button
                                     type="button"
                                     onClick={() => playProject(pid)}
-                                    className="flex h-5 flex-1 items-center justify-center gap-1 rounded bg-emerald-500/15 text-[8px] font-bold text-emerald-300 transition hover:bg-emerald-500/25"
+                                    className="flex h-5 flex-1 items-center justify-center gap-1 rounded bg-emerald-500/15 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500/25"
                                   >
                                     <Play size={9} /> Reproducir
                                   </button>
@@ -2841,8 +2845,8 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                                     type="button"
                                     onClick={() => moveProjectInShow(activeShow.id, index, index - 1)}
                                     disabled={index === 0}
-                                    className="text-slate-500 hover:text-white disabled:opacity-30"
-                                    title="Subir"
+                                    className="text-slate-400 hover:text-white disabled:opacity-30"
+                                    aria-label="Subir" title="Subir"
                                   >
                                     <ChevronUp size={9} />
                                   </button>
@@ -2850,16 +2854,16 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                                     type="button"
                                     onClick={() => moveProjectInShow(activeShow.id, index, index + 1)}
                                     disabled={index >= activeShow.projectIds.length - 1}
-                                    className="text-slate-500 hover:text-white disabled:opacity-30"
-                                    title="Bajar"
+                                    className="text-slate-400 hover:text-white disabled:opacity-30"
+                                    aria-label="Bajar" title="Bajar"
                                   >
                                     <ChevronDown size={9} />
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => removeProjectFromShow(activeShow.id, pid)}
-                                    className="text-slate-500 hover:text-red-400"
-                                    title="Quitar del show"
+                                    className="text-slate-400 hover:text-red-400"
+                                    aria-label="Quitar del show" title="Quitar del show"
                                   >
                                     <X size={9} />
                                   </button>
@@ -2872,10 +2876,10 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                     ) : (
                       <div className="flex h-full items-center justify-center text-center">
                         <div>
-                          <ListMusic size={20} className="mx-auto mb-1 text-slate-600" />
-                          <div className="text-[10px] text-slate-400">Sin show activo</div>
+                          <ListMusic size={20} className="mx-auto mb-1 text-slate-500" />
+                          <div className="text-[11px] text-slate-400">Sin show activo</div>
                           <Btn
-                            className="mt-2 h-7 text-[9px]"
+                            className="mt-2 h-7 text-[11px]"
                             variant="primary"
                             disabled={!data.multitracks.length}
                             onClick={createShow}

@@ -324,6 +324,7 @@ export function ControlApp() {
                     }
                   }}><Trash2 size={13} /></Btn>
                   <Btn className="h-8 px-2" disabled={!data.service.length} onClick={() => {
+                    if (!window.confirm('¿Vaciar el show? Se quitarán todos los elementos del servicio.')) return
                     setData((d) => ({ ...d, service: [], serviceTitle: d.serviceTitle }))
                     setItemIndex(-1)
                     setSlideIndex(0)
@@ -348,7 +349,7 @@ export function ControlApp() {
                 />
 
                 <details className="shrink-0 rounded-lg border border-cab-700 bg-cab-900/70 p-2">
-                  <summary className="cursor-pointer text-[10px] font-bold uppercase tracking-wide text-slate-400">Notas y siguiente diapositiva</summary>
+                  <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wide text-slate-400">Notas y siguiente diapositiva</summary>
                   <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-[1fr_220px]">
                     <textarea
                       className="min-h-[72px] rounded-lg bg-cab-950/80 px-3 py-2 text-xs text-slate-100 ring-1 ring-white/10 focus:ring-accent-500"
@@ -367,7 +368,7 @@ export function ControlApp() {
                       {nextSlide ? (
                         <OutputStage state={{ ...live, slide: nextSlide, background: backgroundFor(nextSlide) }} preview />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-[10px] text-slate-500">Sin siguiente diapositiva</div>
+                        <div className="flex h-full items-center justify-center text-[11px] text-slate-400">Sin siguiente diapositiva</div>
                       )}
                     </div>
                   </div>

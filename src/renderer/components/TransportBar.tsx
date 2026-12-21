@@ -17,9 +17,9 @@ export function TransportBar({ live, updateLive, onPrev, onNext, onPlay }: Props
 
   return (
     <footer className="flex h-12 shrink-0 items-center gap-1.5 overflow-x-auto border-t border-cab-700 bg-cab-950 px-2">
-      <Btn className="h-9 min-w-[42px] text-[10px] sm:min-w-[76px]" onClick={onPrev}><SkipBack size={14} /><span className="hidden sm:inline">Prev</span></Btn>
+      <Btn className="h-9 min-w-[42px] text-[11px] sm:min-w-[76px]" onClick={onPrev}><SkipBack size={14} /><span className="hidden sm:inline">Prev</span></Btn>
       <Btn className="h-11 w-16 shrink-0 justify-center rounded bg-accent-500 text-cab-950" onClick={onPlay}><Play size={16} /><span className="hidden sm:inline">Play</span></Btn>
-      <Btn className="h-9 min-w-[42px] text-[10px] sm:min-w-[76px]" onClick={onNext}><SkipForward size={14} /><span className="hidden sm:inline">Next</span></Btn>
+      <Btn className="h-9 min-w-[42px] text-[11px] sm:min-w-[76px]" onClick={onNext}><SkipForward size={14} /><span className="hidden sm:inline">Next</span></Btn>
 
       <div className="mx-1 hidden h-8 w-px bg-cab-700 sm:block" />
 
@@ -38,7 +38,7 @@ export function TransportBar({ live, updateLive, onPrev, onNext, onPlay }: Props
         </>
       )}
 
-      <div className="ml-auto flex shrink-0 items-center gap-3 px-2 text-[10px] text-slate-400">
+      <div className="ml-auto flex shrink-0 items-center gap-3 px-2 text-[11px] text-slate-400">
         <span className="font-bold uppercase tracking-wider text-accent-400">{live.blackout ? 'BLACKOUT' : 'LIVE'}</span>
         <span className="hidden sm:inline">rev #{live.revision}</span>
         <span className="hidden lg:inline">{data.service.length} items · {data.songs.length} songs · {data.backgrounds.length} bgs</span>

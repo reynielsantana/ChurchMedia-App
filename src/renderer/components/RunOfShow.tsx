@@ -78,6 +78,7 @@ export function RunOfShow({ itemIndex, slideIndex, onJump }: Props) {
             title="Vaciar servicio"
             disabled={!data.service.length}
             onClick={() => {
+              if (!window.confirm('¿Vaciar el orden del servicio? Se quitarán todos los elementos.')) return
               setData((d) => ({ ...d, service: [] }))
               onJump(-1, 0)
             }}
@@ -89,7 +90,7 @@ export function RunOfShow({ itemIndex, slideIndex, onJump }: Props) {
     >
       <div className="space-y-2 p-2">
         {data.service.length === 0 && (
-          <div className="mt-10 text-center text-xs text-slate-600">
+          <div className="mt-10 text-center text-xs text-slate-500">
             <FileText size={28} className="mx-auto mb-2 opacity-40" />
             Añade canciones o pasajes desde la biblioteca para construir el servicio.
           </div>
@@ -100,12 +101,12 @@ export function RunOfShow({ itemIndex, slideIndex, onJump }: Props) {
           return (
             <div key={item.id} className={cx('rounded border', isCurrent ? 'border-accent-500 bg-accent-500/5' : 'border-cab-700 bg-cab-900')}>
               <div className="flex items-center gap-1.5 border-b border-cab-700/70 px-2 py-1.5">
-                <span className={cx('w-5 text-center text-[11px] font-bold', isCurrent ? 'text-accent-400' : 'text-slate-600')}>
+                <span className={cx('w-5 text-center text-[11px] font-bold', isCurrent ? 'text-accent-400' : 'text-slate-500')}>
                   {i + 1}
                 </span>
                 <span
                   title={TYPE_LABEL[item.type]}
-                  className={cx('h-6 w-1.5 shrink-0 rounded-sm', TYPE_COLOR[item.type])}
+                  className={cx('h-6 w-1.5 shrink-0 rounded', TYPE_COLOR[item.type])}
                 />
                 <button
                   type="button"
@@ -114,7 +115,7 @@ export function RunOfShow({ itemIndex, slideIndex, onJump }: Props) {
                 >
                   {item.title}
                 </button>
-                {isCurrent && <span className="rounded bg-accent-500 px-1.5 py-0.5 text-[9px] font-bold text-cab-950">EN VIVO</span>}
+                {isCurrent && <span className="rounded bg-accent-500 px-1.5 py-0.5 text-[11px] font-bold text-cab-950">EN VIVO</span>}
                 <Btn variant="subtle" className="px-1 py-1" onClick={() => move(i, -1)} title="Subir"><ArrowUp size={12} /></Btn>
                 <Btn variant="subtle" className="px-1 py-1" onClick={() => move(i, 1)} title="Bajar"><ArrowDown size={12} /></Btn>
                 <Btn variant="subtle" className="px-1 py-1" onClick={() => remove(i)} title="Eliminar"><Trash2 size={12} /></Btn>
@@ -126,9 +127,9 @@ export function RunOfShow({ itemIndex, slideIndex, onJump }: Props) {
                     key={slide.id}
                     type="button"
                     onClick={() => onJump(i, s)}
-                    title={slide.lines.join(' / ')}
+                    aria-label={slide.lines.join(' / ')} title={slide.lines.join(' / ')}
                     className={cx(
-                      'rounded px-2 py-1 text-[10px]',
+                      'rounded px-2 py-1 text-[11px]',
                       isCurrent && slideIndex === s
                         ? 'bg-accent-500 font-bold text-cab-950'
                         : 'bg-cab-800 text-slate-400 hover:bg-cab-700 hover:text-slate-100',
@@ -150,7 +151,7 @@ export function RunOfShow({ itemIndex, slideIndex, onJump }: Props) {
                     service: d.service.map((it, idx) => (idx === i ? { ...it, notes } : it)),
                   }))
                 }}
-                className="mx-1.5 mb-1.5 w-[calc(100%-0.75rem)] resize-none rounded bg-cab-950/60 px-2 py-1 text-[11px] text-slate-300 outline-none ring-1 ring-cab-700 placeholder:text-slate-600"
+                className="mx-1.5 mb-1.5 w-[calc(100%-0.75rem)] resize-none rounded bg-cab-950/60 px-2 py-1 text-[11px] text-slate-300 outline-none ring-1 ring-cab-700 placeholder:text-slate-400"
               />
             </div>
           )

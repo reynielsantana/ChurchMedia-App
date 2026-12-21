@@ -64,8 +64,8 @@ export function TimerControls({ timer, updateLive }: Props) {
 
   return (
     <div className="space-y-4 p-3">
-      <div className="rounded-2xl border border-cab-700 bg-cab-950/80 p-4 text-center">
-        <div className="mb-1 text-[10px] font-bold uppercase tracking-[0.25em] text-slate-500">
+      <div className="rounded-xl border border-cab-700 bg-cab-950/80 p-4 text-center">
+        <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.25em] text-slate-400">
           {snapshot.finished ? 'Finalizado' : running ? 'En marcha' : 'Listo'}
         </div>
         <div
@@ -76,7 +76,7 @@ export function TimerControls({ timer, updateLive }: Props) {
         >
           {snapshot.display}
         </div>
-        <div className="mt-1 text-[10px] text-slate-500">
+        <div className="mt-1 text-[11px] text-slate-400">
           {timer.mode === 'countdown' ? 'Cuenta regresiva' : 'Cronómetro'} · {timer.visible ? 'visible en salida' : 'oculto'}
         </div>
       </div>
@@ -158,12 +158,12 @@ export function TimerControls({ timer, updateLive }: Props) {
             </Field>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            <Btn className="h-8 px-2 text-[10px]" onClick={() => adjustDuration(-60)}>−1 min</Btn>
-            <Btn className="h-8 px-2 text-[10px]" onClick={() => adjustDuration(60)}>+1 min</Btn>
+            <Btn className="h-8 px-2 text-[11px]" onClick={() => adjustDuration(-60)}>−1 min</Btn>
+            <Btn className="h-8 px-2 text-[11px]" onClick={() => adjustDuration(60)}>+1 min</Btn>
             {PRESETS.map((minutes) => (
               <Btn
                 key={minutes}
-                className="h-8 px-2 text-[10px]"
+                className="h-8 px-2 text-[11px]"
                 active={timer.durationSec === minutes * 60}
                 onClick={() => patch({ durationSec: minutes * 60, finished: false })}
               >
@@ -175,7 +175,7 @@ export function TimerControls({ timer, updateLive }: Props) {
       )}
 
       <div className="space-y-2 rounded-xl border border-cab-700 bg-cab-900/50 p-3">
-        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
           <Sparkles size={12} className="text-accent-400" /> Al terminar la cuenta
         </div>
 
@@ -200,7 +200,7 @@ export function TimerControls({ timer, updateLive }: Props) {
               <ImagePlus size={13} /> {timerEnd.mediaName ? 'Cambiar imagen' : 'Elegir imagen'}
             </Btn>
             {timerEnd.mediaName && (
-              <div className="truncate text-[10px] text-slate-400">{timerEnd.mediaName}</div>
+              <div className="truncate text-[11px] text-slate-400">{timerEnd.mediaName}</div>
             )}
           </div>
         )}
@@ -277,12 +277,12 @@ export function TimerControls({ timer, updateLive }: Props) {
           </Field>
         )}
 
-        <p className="text-[10px] leading-relaxed text-slate-500">
+        <p className="text-[11px] leading-relaxed text-slate-400">
           Se aplica al llegar a cero en la cuenta regresiva. El reloj se oculta para dejar ver el contenido.
         </p>
       </div>
 
-      <div className="rounded-lg border border-cab-700/70 bg-cab-900/50 p-2 text-[10px] leading-relaxed text-slate-500">
+      <div className="rounded-lg border border-cab-700/70 bg-cab-900/50 p-2 text-[11px] leading-relaxed text-slate-400">
         Atajo: pulsa <span className="font-bold text-slate-300">T</span> en la cabina para iniciar o pausar la cuenta.
         La cuenta aparece sobre la proyección y en el monitor de escenario.
       </div>

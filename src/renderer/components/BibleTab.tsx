@@ -268,7 +268,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
             <span className="ml-1 truncate text-lg font-bold text-white">
               {book.name} {chapter}
             </span>
-            <span className="hidden text-[11px] text-slate-500 sm:inline">{primary.name}</span>
+            <span className="hidden text-[11px] text-slate-400 sm:inline">{primary.name}</span>
             <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
               <div className="relative">
                 <select
@@ -285,16 +285,16 @@ export function BibleTab({ onSend, onAdd }: Props) {
                     <option key={b.id} value={b.id}>{b.abbr ? `${b.abbr} · ${b.name}` : b.name}</option>
                   ))}
                 </select>
-                <ChevronDown size={11} className="pointer-events-none absolute right-1.5 top-2.5 text-slate-500" />
+                <ChevronDown size={11} className="pointer-events-none absolute right-1.5 top-2.5 text-slate-400" />
               </div>
-              <Btn className="h-8 text-[10px]" onClick={() => void importFullBible()} title="Importar una traducción completa en JSON">
+              <Btn className="h-8 text-[11px]" onClick={() => void importFullBible()} title="Importar una traducción completa en JSON">
                 <Upload size={12} /> <span className="hidden min-[1400px]:inline">Importar</span>
               </Btn>
             </div>
           </div>
 
           <div className="relative">
-            <Search size={13} className="pointer-events-none absolute left-2 top-2.5 text-slate-500" />
+            <Search size={13} className="pointer-events-none absolute left-2 top-2.5 text-slate-400" />
             <input
               className={cx(inputClass, 'h-8 pl-7 text-[11px]')}
               placeholder="Ir a una referencia (Juan 3:16) o buscar texto…"
@@ -306,8 +306,8 @@ export function BibleTab({ onSend, onAdd }: Props) {
               <button
                 type="button"
                 onClick={refresh}
-                className="absolute right-1.5 top-1.5 rounded p-1 text-slate-500 hover:bg-cab-800 hover:text-slate-200"
-                title="Limpiar"
+                className="absolute right-1.5 top-1.5 rounded p-1 text-slate-400 hover:bg-cab-800 hover:text-slate-200"
+                aria-label="Limpiar" title="Limpiar"
               >
                 <X size={12} />
               </button>
@@ -320,10 +320,10 @@ export function BibleTab({ onSend, onAdd }: Props) {
             {results.length > 0 && (
               <div className="mb-3 overflow-hidden rounded-lg border border-accent-500/40 bg-cab-900">
                 <div className="flex items-center justify-between border-b border-cab-700 px-3 py-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-accent-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-accent-400">
                     Resultados ({results.length})
                   </span>
-                  <button type="button" onClick={refresh} className="rounded p-0.5 text-slate-500 hover:text-slate-200">
+                  <button type="button" onClick={refresh} className="rounded p-0.5 text-slate-400 hover:text-slate-200">
                     <X size={13} />
                   </button>
                 </div>
@@ -376,20 +376,20 @@ export function BibleTab({ onSend, onAdd }: Props) {
                   <span
                     className={cx(
                       'w-7 shrink-0 pt-0.5 text-right text-[12px] font-bold',
-                      verse === v.n ? 'text-accent-400' : 'text-slate-500',
+                      verse === v.n ? 'text-accent-400' : 'text-slate-400',
                     )}
                   >
                     {v.n}
                   </span>
                   <span className={cx('text-[16px] leading-8', verse === v.n ? 'text-white' : 'text-slate-200')}>
-                    {v.text || <em className="text-[13px] text-slate-600">Sin texto en esta traducción</em>}
+                    {v.text || <em className="text-[13px] text-slate-500">Sin texto en esta traducción</em>}
                   </span>
                 </button>
               ))}
             </div>
 
             {verses.length === 0 && (
-              <div className="flex h-40 flex-col items-center justify-center gap-1 text-[12px] text-slate-500">
+              <div className="flex h-40 flex-col items-center justify-center gap-1 text-[12px] text-slate-400">
                 <BookOpen size={22} />
                 Esta traducción no contiene {book.name} {chapter}.
               </div>
@@ -399,7 +399,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
 
         <div className="shrink-0 border-t border-cab-700 bg-cab-900 px-3 py-2">
           <details>
-            <summary className="cursor-pointer text-[10px] font-bold uppercase tracking-wide text-slate-400">Tema de la Biblia</summary>
+            <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wide text-slate-400">Tema de la Biblia</summary>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Field label="Fuente">
                 <select className={inputClass} value={bibleTheme.fontFamily} onChange={(e) => patchBibleTheme({ fontFamily: e.target.value })}>
@@ -415,10 +415,10 @@ export function BibleTab({ onSend, onAdd }: Props) {
                 <input type="range" min={2.5} max={7} step={0.1} value={bibleTheme.fontSize} onChange={(e) => patchBibleTheme({ fontSize: Number(e.target.value) })} />
               </Field>
               <div>
-                <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Contraste</div>
+                <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Contraste</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(['shadow','outline','box'] as OverlayStyle[]).map((style) => (
-                    <Btn key={style} className="px-1 text-[10px]" active={bibleTheme.overlayStyle === style} onClick={() => patchBibleTheme({ overlayStyle: style })}>
+                    <Btn key={style} className="px-1 text-[11px]" active={bibleTheme.overlayStyle === style} onClick={() => patchBibleTheme({ overlayStyle: style })}>
                       {style === 'shadow' ? 'Sombra' : style === 'outline' ? 'Contorno' : 'Caja'}
                     </Btn>
                   ))}
@@ -438,7 +438,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
               </Field>
             </div>
             {primary.copyright && (
-              <p className="mt-2 border-t border-cab-700 pt-2 text-[9px] leading-relaxed text-slate-600">
+              <p className="mt-2 border-t border-cab-700 pt-2 text-[11px] leading-relaxed text-slate-500">
                 {primary.copyright}
               </p>
             )}
@@ -446,7 +446,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
         </div>
         <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-cab-700 bg-cab-900 px-3 py-2">
           <div className="min-w-0">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Seleccionado</div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Seleccionado</div>
             <div className="truncate text-sm font-bold text-white">
               {book.name} {chapter}:{verse}
             </div>
@@ -485,8 +485,8 @@ export function BibleTab({ onSend, onAdd }: Props) {
       {/* ---------- Derecha: libros, capítulos y versículos en cuadrícula ---------- */}
       <aside className="flex max-h-[46vh] min-h-0 flex-col border-t border-cab-700 bg-cab-900 lg:max-h-none lg:border-l lg:border-t-0">
         <div className="flex h-8 shrink-0 items-center justify-between border-b border-cab-700 bg-cab-950 px-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Libros</span>
-          <span className="truncate text-[10px] text-slate-500">{book.name}</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Libros</span>
+          <span className="truncate text-[11px] text-slate-400">{book.name}</span>
         </div>
 
         {favorites.length > 0 && (
@@ -497,7 +497,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
                 key={key}
                 type="button"
                 onClick={() => selectRef(key)}
-                className="shrink-0 rounded-full bg-cab-800 px-2 py-0.5 text-[10px] text-slate-300 hover:bg-accent-500/20 hover:text-accent-400"
+                className="shrink-0 rounded-full bg-cab-800 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-accent-500/20 hover:text-accent-400"
               >
                 {labelFor(key)}
               </button>
@@ -513,14 +513,14 @@ export function BibleTab({ onSend, onAdd }: Props) {
                 type="button"
                 onClick={() => gotoBook(b.id)}
                 className={cx(
-                  'flex h-11 flex-col items-center justify-center rounded border text-center transition-transform hover:scale-[1.04]',
+                  'flex h-11 flex-col items-center justify-center rounded border text-center transition-transform',
                   CATEGORY[b.category],
                   book.id === b.id && 'ring-2 ring-accent-400 ring-offset-1 ring-offset-cab-950',
                 )}
                 title={`${b.name} · ${b.chapters} capítulos`}
               >
                 <span className="text-[11px] font-bold leading-none">{b.abbr}</span>
-                <span className="mt-0.5 max-w-full truncate px-0.5 text-[8px] leading-none opacity-80">{b.name}</span>
+                <span className="mt-0.5 max-w-full truncate px-0.5 text-[11px] leading-none opacity-80">{b.name}</span>
               </button>
             ))}
           </div>
@@ -528,9 +528,9 @@ export function BibleTab({ onSend, onAdd }: Props) {
 
         <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-cab-700 p-2">
           <div>
-            <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wide text-slate-500">
+            <div className="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-slate-400">
               <span>Capítulo</span>
-              <span className="text-slate-600">{chapter}/{book.chapters}</span>
+              <span className="text-slate-500">{chapter}/{book.chapters}</span>
             </div>
             <div className="grid max-h-28 grid-cols-8 gap-0.5 overflow-auto pr-0.5">
               {Array.from({ length: book.chapters }, (_, i) => i + 1).map((n) => (
@@ -539,7 +539,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
                   type="button"
                   onClick={() => gotoChapter(n)}
                   className={cx(
-                    'h-6 rounded border text-[10px]',
+                    'h-6 rounded border text-[11px]',
                     n === chapter
                       ? 'border-accent-500 bg-accent-500/20 font-bold text-accent-400'
                       : 'border-cab-700 bg-cab-800 text-slate-400 hover:bg-cab-700',
@@ -552,9 +552,9 @@ export function BibleTab({ onSend, onAdd }: Props) {
           </div>
 
           <div>
-            <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wide text-slate-500">
+            <div className="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-slate-400">
               <span>Versículo</span>
-              <span className="text-slate-600">{verse}/{verses.length}</span>
+              <span className="text-slate-500">{verse}/{verses.length}</span>
             </div>
             <div className="grid max-h-28 grid-cols-8 gap-0.5 overflow-auto pr-0.5">
               {verses.map((v) => (
@@ -564,7 +564,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
                   onClick={() => setVerse(v.n)}
                   onDoubleClick={() => sendVerse(v.n)}
                   className={cx(
-                    'h-6 rounded border text-[10px]',
+                    'h-6 rounded border text-[11px]',
                     v.n === verse
                       ? 'border-accent-500 bg-[#1d5fa8] font-bold text-white'
                       : 'border-cab-700 bg-cab-800 text-slate-400 hover:bg-cab-700',

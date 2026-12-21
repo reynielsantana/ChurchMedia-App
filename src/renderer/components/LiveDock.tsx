@@ -56,7 +56,7 @@ export function LiveDock({ live, updateLive, onPrev, onNext }: Props) {
         <Maximize2 size={16} /> Pantalla
       </Btn>
 
-      <div className={cx('ml-auto flex flex-col items-end text-[9px]', live.blackout ? 'text-red-400' : 'text-slate-500')}>
+      <div className={cx('ml-auto flex flex-col items-end text-[11px]', live.blackout ? 'text-red-400' : 'text-slate-400')}>
         <span className="font-bold uppercase tracking-wider">{live.blackout ? 'PANTALLA EN NEGRO' : 'EN VIVO'}</span>
         <span>rev #{live.revision} · {data.service.length} elementos · {data.songs.length} canciones</span>
       </div>

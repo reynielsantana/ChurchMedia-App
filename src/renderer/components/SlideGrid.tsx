@@ -32,18 +32,18 @@ export function SlideGrid({ slides, onSend, currentSlideId, title }: Props) {
                 type="button"
                 onClick={() => onSend(slide)}
                 className={cx(
-                  'group relative aspect-video overflow-hidden rounded-lg border bg-black text-left transition-transform hover:scale-[1.02]',
+                  'group relative aspect-video overflow-hidden rounded-lg border bg-black text-left transition-transform',
                   currentId === slide.id ? 'border-accent-500 ring-2 ring-accent-500/60' : 'border-cab-700 hover:border-accent-500/50',
                 )}
               >
                 <OutputStage state={{ ...live, slide, background }} preview />
-                <div className="absolute inset-x-0 bottom-0 bg-black/75 px-1.5 py-1 text-[9px] font-semibold text-slate-200">
+                <div className="absolute inset-x-0 bottom-0 bg-black/75 px-1.5 py-1 text-[11px] font-semibold text-slate-200">
                   {slide.caption || slide.title}
                 </div>
               </button>
             )
           })}
-          {slides.length === 0 && <div className="col-span-full flex h-full items-center justify-center text-[11px] text-slate-600">Sin diapositivas en esta sección</div>}
+          {slides.length === 0 && <div className="col-span-full flex h-full items-center justify-center text-[11px] text-slate-500">Sin diapositivas en esta sección</div>}
         </div>
       </div>
     </div>

@@ -75,7 +75,7 @@ export function LiveControls() {
           </Field>
         </div>
         <div className="border-t border-cab-700 pt-2">
-          <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Pantallas</div>
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Pantallas</div>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Salida principal">
               <select className={inputClass} defaultValue={0} onChange={(e) => void window.electronAPI?.moveOutputToDisplay(Number(e.target.value))}>

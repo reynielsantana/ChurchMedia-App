@@ -52,7 +52,7 @@ export function ToolsModal({ open, onClose, live, updateLive }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3" onClick={onClose}>
       <div
-        className="flex h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-cab-600 bg-cab-900 shadow-2xl"
+        className="flex h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-cab-600 bg-cab-900 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex shrink-0 items-center gap-2 border-b border-cab-700 bg-cab-950 px-4 py-3">
@@ -70,7 +70,7 @@ export function ToolsModal({ open, onClose, live, updateLive }: Props) {
               className={cx(
                 'flex h-10 items-center justify-center gap-1.5 rounded-lg px-1 text-[11px] font-bold transition-colors',
                 tab === id
-                  ? 'bg-gradient-to-r from-accent-500 to-cyan-400 text-cab-950 shadow-lg shadow-accent-500/20'
+                  ? 'bg-accent-500 text-cab-950'
                   : 'text-slate-400 hover:bg-white/5 hover:text-slate-200',
               )}
             >

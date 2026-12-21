@@ -33,7 +33,7 @@ export function AudiencePanel({ live, updateLive, nextSlide }: Props) {
           <div className="aspect-video w-full overflow-hidden rounded border border-cab-600 bg-black">
             <OutputStage state={live} preview />
           </div>
-          <div className="flex items-center justify-between text-[10px] text-slate-400">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
             <span className="flex items-center gap-1">
               <span className={live.blackout ? 'h-2 w-2 rounded-full bg-red-500' : 'h-2 w-2 rounded-full bg-emerald-400'} />
               {live.blackout ? 'PANTALLA EN NEGRO' : live.textVisible ? 'TEXTO ACTIVO' : 'FONDO SOLAMENTE'}
@@ -41,14 +41,14 @@ export function AudiencePanel({ live, updateLive, nextSlide }: Props) {
             <span>{live.slide?.caption || 'Sin diapositiva'}</span>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
-            <Btn className="h-9 text-[10px]" variant={live.blackout ? 'danger' : 'ghost'} onClick={() => updateLive({ blackout: !live.blackout })}>
+            <Btn className="h-9 text-[11px]" variant={live.blackout ? 'danger' : 'ghost'} onClick={() => updateLive({ blackout: !live.blackout })}>
               <Ban size={12} /> Blackout
             </Btn>
-            <Btn className="h-9 text-[10px]" onClick={() => updateLive({ textVisible: true })}>Clear</Btn>
-            <Btn className="h-9 text-[10px]" active={live.logoVisible} disabled={!live.logoUrl} onClick={() => updateLive({ logoVisible: !live.logoVisible })}>
+            <Btn className="h-9 text-[11px]" onClick={() => updateLive({ textVisible: true })}>Clear</Btn>
+            <Btn className="h-9 text-[11px]" active={live.logoVisible} disabled={!live.logoUrl} onClick={() => updateLive({ logoVisible: !live.logoVisible })}>
               <ImageIcon size={12} /> Logo
             </Btn>
-            <Btn className="h-9 text-[10px]" onClick={() => updateLive({ background: null })}>Bg off</Btn>
+            <Btn className="h-9 text-[11px]" onClick={() => updateLive({ background: null })}>Bg off</Btn>
           </div>
         </div>
       </Panel>
@@ -58,7 +58,7 @@ export function AudiencePanel({ live, updateLive, nextSlide }: Props) {
           <div className="aspect-video w-full overflow-hidden rounded border border-dashed border-cab-600 bg-cab-900">
             <OutputStage state={nextLive} preview />
           </div>
-          <div className="flex items-center justify-between text-[10px] text-slate-400">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
             <span className="truncate">{nextSlide ? `${nextSlide.caption} · ${nextSlide.lines.join(' ')}` : 'Fin del show'}</span>
             <span>{nextSlide ? 'preparada' : '—'}</span>
           </div>

@@ -38,7 +38,7 @@ export function LibraryPanel({ tab, onTabChange, onSend, onAdd, currentItemId, o
                 'flex flex-1 items-center justify-center gap-1 border-b-2 px-2 py-2 text-[11px] font-semibold transition-colors',
                 tab === id
                   ? 'border-accent-500 text-accent-400 bg-cab-800'
-                  : 'border-transparent text-slate-500 hover:text-slate-200',
+                  : 'border-transparent text-slate-400 hover:text-slate-200',
               )}
             >
               <Icon size={13} /> {label}
@@ -53,7 +53,7 @@ export function LibraryPanel({ tab, onTabChange, onSend, onAdd, currentItemId, o
           {tab === 'backgrounds' && <BackgroundsTab currentItemId={currentItemId} onAssign={onAssign} />}
         </div>
 
-        <div className="shrink-0 border-t border-cab-700 px-2 py-1.5 text-[10px] text-slate-600">
+        <div className="shrink-0 border-t border-cab-700 px-2 py-1.5 text-[11px] text-slate-500">
           <Btn variant="subtle" className="pointer-events-none px-0">Datos almacenados localmente · sin conexión</Btn>
         </div>
       </div>

@@ -58,7 +58,7 @@ export function AudioOutputDialog({
         </header>
 
         <div className="flex shrink-0 items-center gap-2 border-b border-cab-700/70 px-4 py-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             {devices.length} {devices.length === 1 ? 'salida detectada' : 'salidas detectadas'}
           </span>
           <Btn
@@ -114,13 +114,13 @@ export function AudioOutputDialog({
                       : 'border-white/5 bg-cab-850/60 text-slate-300 hover:border-white/15 hover:bg-cab-800',
                   )}
                 >
-                  <Volume2 size={14} className={active ? 'text-accent-300' : 'text-slate-500'} />
+                  <Volume2 size={14} className={active ? 'text-accent-300' : 'text-slate-400'} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-semibold">{device.label}</span>
                     {device.deviceId === 'default' ? (
-                      <span className="block text-[10px] text-slate-500">Salida predeterminada de Windows</span>
+                      <span className="block text-[11px] text-slate-400">Salida predeterminada de Windows</span>
                     ) : device.deviceId === 'communications' ? (
-                      <span className="block text-[10px] text-slate-500">Dispositivo de comunicaciones</span>
+                      <span className="block text-[11px] text-slate-400">Dispositivo de comunicaciones</span>
                     ) : null}
                   </span>
                   {active ? <Check size={15} className="shrink-0 text-accent-300" /> : null}
@@ -128,7 +128,7 @@ export function AudioOutputDialog({
               )
             })}
             {!devices.length && supported ? (
-              <div className="p-4 text-center text-[11px] text-slate-500">
+              <div className="p-4 text-center text-[11px] text-slate-400">
                 No se detectaron salidas de audio. Conecta la tarjeta y pulsa «Refrescar».
               </div>
             ) : null}
@@ -162,7 +162,7 @@ export function AudioOutputDialog({
               </div>
             </div>
           ) : (
-            <p className="text-slate-500">
+            <p className="text-slate-400">
               ¿Usas ASIO4ALL? Configúralo en tu interfaz y elige aquí la tarjeta física correspondiente. Chromium no
               reproduce directamente por drivers ASIO.
             </p>

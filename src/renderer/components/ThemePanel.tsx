@@ -53,7 +53,7 @@ export function ThemePanel() {
                 </span>
                 <div className="min-w-0">
                   <div className="text-[12px] font-bold text-slate-100">{label}</div>
-                  <div className="truncate text-[10px] text-slate-500">{hint}</div>
+                  <div className="truncate text-[11px] text-slate-400">{hint}</div>
                 </div>
               </header>
 
@@ -98,12 +98,12 @@ export function ThemePanel() {
               </div>
 
               <div className="mt-2">
-                <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Contraste</div>
+                <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Contraste</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(['shadow', 'outline', 'box'] as OverlayStyle[]).map((style) => (
                     <Btn
                       key={style}
-                      className="px-1 text-[10px]"
+                      className="px-1 text-[11px]"
                       active={theme.overlayStyle === style}
                       onClick={() => patchTheme(key, { overlayStyle: style })}
                     >

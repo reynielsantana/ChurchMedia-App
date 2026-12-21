@@ -154,7 +154,7 @@ export function MediaTab({ onAdd }: Props) {
         <span className="text-[11px] font-bold uppercase tracking-wide text-slate-300">
           Proyectar medio
         </span>
-        <span className="text-[10px] text-slate-500">
+        <span className="text-[11px] text-slate-400">
           Carga archivos y selecciónalos para proyectar
         </span>
       </div>
@@ -169,8 +169,8 @@ export function MediaTab({ onAdd }: Props) {
             onClick={() => void run(kind)}
           >
             <Icon size={14} />
-            <span className="text-[10px] font-bold">{label}</span>
-            <span className="text-[8px] font-normal text-slate-500">{hint}</span>
+            <span className="text-[11px] font-bold">{label}</span>
+            <span className="text-[11px] font-normal text-slate-400">{hint}</span>
           </Btn>
         ))}
       </div>
@@ -178,7 +178,7 @@ export function MediaTab({ onAdd }: Props) {
       {/* Lista de importados */}
       {library.length > 0 && (
         <div className="h-[200px] overflow-y-auto space-y-1 p-1">
-          <div className="flex items-center justify-between text-[8px] text-slate-500 mb-1">
+          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
             <span>{libraryTitle || 'Elementos importados'}</span>
             <span>
               {allSelected ? 'Quitar selección' : 'Seleccionar todo'}
@@ -200,17 +200,17 @@ export function MediaTab({ onAdd }: Props) {
                   onChange={() => toggleSelection(item.id)}
                   className="rounded w-3 h-3 accent-accent-500"
                 />
-                <span className="truncate flex-1 text-[9px] text-slate-100">
+                <span className="truncate flex-1 text-[11px] text-slate-100">
                   {item.title}
                 </span>
                 {item.kind === 'video' && (
-                  <span className="text-[8px] text-slate-500">📹</span>
+                  <span className="text-[11px] text-slate-400">📹</span>
                 )}
                 {item.kind === 'audio' && (
-                  <span className="text-[8px] text-slate-500">🎵</span>
+                  <span className="text-[11px] text-slate-400">🎵</span>
                 )}
                 {item.kind === 'image' && (
-                  <span className="text-[8px] text-slate-500">🖼️</span>
+                  <span className="text-[11px] text-slate-400">🖼️</span>
                 )}
                 {selectedIds.has(item.id) && (
                   <Btn
@@ -225,7 +225,7 @@ export function MediaTab({ onAdd }: Props) {
             ))}
           </div>
 
-          <div className="flex items-center justify-between mt-1 text-[8px]">
+          <div className="flex items-center justify-between mt-1 text-[11px]">
             <Btn
               variant="subtle"
               className="h-5 w-5 px-0"
@@ -241,7 +241,8 @@ export function MediaTab({ onAdd }: Props) {
             </Btn>
             {selectedIds.size > 0 && (
               <Btn
-                className="mt-1 h-7 w-full bg-gradient-to-r from-accent-500 to-cyan-400 text-cab-950"
+                variant="primary"
+                className="mt-1 w-full"
                 onClick={addSelected}
               >
                 <Play size={12} /> Añadir {String(selectedIds.size)} al servicio
@@ -261,14 +262,14 @@ export function MediaTab({ onAdd }: Props) {
               onClick={() => void run(kind)}
             >
               <Icon size={14} />
-              <span className="text-[10px] font-bold">{label}</span>
-              <span className="text-[8px] font-normal text-slate-500">{hint}</span>
+              <span className="text-[11px] font-bold">{label}</span>
+              <span className="text-[11px] font-normal text-slate-400">{hint}</span>
             </Btn>
           ))}
         </div>
       )}
 
-      {status && <div className="mt-2 text-[9px] text-accent-400">{status}</div>}
+      {status && <div className="mt-2 text-[11px] text-accent-400">{status}</div>}
     </div>
   )
 }

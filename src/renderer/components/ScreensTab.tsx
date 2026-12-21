@@ -81,10 +81,10 @@ function SlideOption({ slide, onPick }: { slide: Slide; onPick: () => void }) {
       onClick={onPick}
       className="flex min-h-[72px] flex-col gap-1 rounded-lg border border-cab-700 bg-cab-950/70 p-2 text-left transition hover:border-accent-500 hover:bg-cab-800"
     >
-      <span className="truncate text-[10px] font-bold text-accent-300">
+      <span className="truncate text-[11px] font-bold text-accent-300">
         {slide.caption || slide.title || 'Diapositiva'}
       </span>
-      <span className="line-clamp-3 whitespace-pre-line text-[10px] leading-snug text-slate-300">
+      <span className="line-clamp-3 whitespace-pre-line text-[11px] leading-snug text-slate-300">
         {slide.lines.join('\n') || 'Sin texto'}
       </span>
     </button>
@@ -112,14 +112,14 @@ function BackgroundOption({ bg, onPick }: { bg: Background; onPick: () => void }
       className="overflow-hidden rounded-lg border border-cab-700 bg-cab-950/70 p-1 text-left transition hover:border-accent-500 hover:bg-cab-800"
     >
       <BackgroundThumb bg={bg} />
-      <span className="mt-1 block truncate px-1 text-[10px] font-semibold text-slate-300">{bg.name}</span>
+      <span className="mt-1 block truncate px-1 text-[11px] font-semibold text-slate-300">{bg.name}</span>
     </button>
   )
 }
 
 function Empty({ text }: { text: string }) {
   return (
-    <div className="rounded-lg border border-dashed border-cab-700 px-4 py-10 text-center text-[11px] text-slate-500">
+    <div className="rounded-lg border border-dashed border-cab-700 px-4 py-10 text-center text-[11px] text-slate-400">
       {text}
     </div>
   )
@@ -140,12 +140,12 @@ function ChipToggle({
     <button
       type="button"
       onClick={onClick}
-      title={title}
+      aria-label={title} title={title}
       className={cx(
-        'flex h-6 items-center gap-1 rounded border px-2 text-[9px] font-semibold transition',
+        'flex h-6 items-center gap-1 rounded border px-2 text-[11px] font-semibold transition',
         active
           ? 'border-accent-500/50 bg-accent-500/10 text-accent-200'
-          : 'border-cab-700 bg-cab-950 text-slate-500 hover:text-slate-300',
+          : 'border-cab-700 bg-cab-950 text-slate-400 hover:text-slate-300',
       )}
     >
       {active ? <Check size={9} /> : <Circle size={9} />}
@@ -294,12 +294,12 @@ function PinPicker({ live, nextSlide, screens, screenId, onClose, onPick }: PinP
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3">
-      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-cab-600 bg-cab-900 shadow-2xl">
+      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-cab-600 bg-cab-900 shadow-2xl">
         <header className="flex items-center gap-2 border-b border-cab-700 bg-cab-950 px-4 py-3">
           <Monitor size={16} className="text-accent-400" />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-bold text-white">Compartir contenido en pantallas</div>
-            <div className="text-[10px] text-slate-500">
+            <div className="text-[11px] text-slate-400">
               Marca las pantallas de destino y elige qué se proyectará en ellas.
             </div>
           </div>
@@ -329,8 +329,8 @@ function PinPicker({ live, nextSlide, screens, screenId, onClose, onPick }: PinP
             <div className="grid gap-3 md:grid-cols-2">
               <div className="rounded-lg border border-cab-700 bg-cab-950/40 p-2">
                 <div className="mb-1 flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Lo que está al aire</span>
-                  <span className="truncate text-[10px] text-slate-500">
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Lo que está al aire</span>
+                  <span className="truncate text-[11px] text-slate-400">
                     {live.slide ? live.slide.caption || live.slide.title : live.background ? live.background.name : 'nada'}
                   </span>
                 </div>
@@ -347,8 +347,8 @@ function PinPicker({ live, nextSlide, screens, screenId, onClose, onPick }: PinP
 
               <div className="rounded-lg border border-cab-700 bg-cab-950/40 p-2">
                 <div className="mb-1 flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Siguiente diapositiva</span>
-                  <span className="text-[10px] text-slate-500">{nextSlide ? 'preparada' : 'fin del show'}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Siguiente diapositiva</span>
+                  <span className="text-[11px] text-slate-400">{nextSlide ? 'preparada' : 'fin del show'}</span>
                 </div>
                 {nextLive ? (
                   <>
@@ -358,7 +358,7 @@ function PinPicker({ live, nextSlide, screens, screenId, onClose, onPick }: PinP
                     </Btn>
                   </>
                 ) : (
-                  <div className="flex aspect-video items-center justify-center rounded-lg border border-dashed border-cab-700 text-[11px] text-slate-500">
+                  <div className="flex aspect-video items-center justify-center rounded-lg border border-dashed border-cab-700 text-[11px] text-slate-400">
                     No hay una diapositiva siguiente
                   </div>
                 )}
@@ -504,8 +504,8 @@ function PinPicker({ live, nextSlide, screens, screenId, onClose, onPick }: PinP
                     onClick={() => pinTitle(design)}
                     className="flex min-h-[72px] flex-col gap-1 rounded-lg border border-cab-700 bg-cab-950/70 p-2 text-left transition hover:border-accent-500 hover:bg-cab-800"
                   >
-                    <span className="truncate text-[10px] font-bold text-accent-300">{design.name}</span>
-                    <span className="line-clamp-2 text-[10px] leading-snug text-slate-300">
+                    <span className="truncate text-[11px] font-bold text-accent-300">{design.name}</span>
+                    <span className="line-clamp-2 text-[11px] leading-snug text-slate-300">
                       {design.lines.map((line) => line.text).filter(Boolean).join(' · ') || 'Sin texto'}
                     </span>
                   </button>
@@ -543,7 +543,7 @@ function PinPicker({ live, nextSlide, screens, screenId, onClose, onPick }: PinP
         </div>
 
         <footer className="flex flex-wrap items-center gap-1.5 border-t border-cab-700 bg-cab-950/90 px-3 py-2">
-          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+          <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
             <Send size={10} /> Compartir en
           </span>
           {screens.map((screen) => (
@@ -552,7 +552,7 @@ function PinPicker({ live, nextSlide, screens, screenId, onClose, onPick }: PinP
               type="button"
               onClick={() => toggleTarget(screen.id)}
               className={cx(
-                'flex items-center gap-1 rounded border px-2 py-1 text-[10px] font-semibold transition',
+                'flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-semibold transition',
                 targets.has(screen.id)
                   ? 'border-accent-500/60 bg-accent-500/10 text-accent-200'
                   : 'border-cab-700 bg-cab-900 text-slate-400 hover:text-white',
@@ -565,11 +565,11 @@ function PinPicker({ live, nextSlide, screens, screenId, onClose, onPick }: PinP
           <button
             type="button"
             onClick={toggleAllTargets}
-            className="rounded border border-cab-700 px-2 py-1 text-[10px] font-semibold text-slate-400 hover:text-white"
+            className="rounded border border-cab-700 px-2 py-1 text-[11px] font-semibold text-slate-400 hover:text-white"
           >
             {allTargets ? 'Quitar todas' : 'Todas'}
           </button>
-          <span className="ml-auto text-[10px] text-slate-500">
+          <span className="ml-auto text-[11px] text-slate-400">
             {targets.size} pantalla{targets.size === 1 ? '' : 's'} · elige un contenido para enviarlo
           </span>
         </footer>
@@ -819,11 +819,11 @@ export function ScreensTab({ live, nextSlide }: Props) {
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-2 text-sm font-bold text-white">
             <Monitor size={16} className="text-accent-400" /> Pantallas
-            <span className="rounded bg-cab-800 px-1.5 py-0.5 font-mono text-[10px] font-normal text-slate-400">
+            <span className="rounded bg-cab-800 px-1.5 py-0.5 font-mono text-[11px] font-normal text-slate-400">
               {screens.length}
             </span>
           </h2>
-          <p className="text-[11px] leading-relaxed text-slate-500">
+          <p className="text-[11px] leading-relaxed text-slate-400">
             La salida principal siempre proyecta el programa. Cada pantalla extra puede espejarlo o mostrar contenido
             fijo, negro o el logo. Comparte contenido a una o varias pantallas a la vez.
           </p>
@@ -869,25 +869,25 @@ export function ScreensTab({ live, nextSlide }: Props) {
       {screens.length > 0 && (
         <div className="rounded-xl border border-cab-700 bg-cab-900/70 p-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
               <Send size={11} className="text-accent-400" /> Compartir
             </span>
             <Btn
-              className="h-7 px-2 text-[10px]"
+              className="h-7 px-2 text-[11px]"
               onClick={() => void sharePin(pinFromLive(), 'Lo que está al aire')}
               disabled={!live.slide && !live.background}
             >
               <Radio size={10} /> Al aire
             </Btn>
             <Btn
-              className="h-7 px-2 text-[10px]"
+              className="h-7 px-2 text-[11px]"
               onClick={() => void sharePin(nextSlide ? pinFromSlide(nextSlide) : null, 'Siguiente diapositiva')}
               disabled={!nextSlide}
             >
               <SkipForward size={10} /> Siguiente
             </Btn>
             <Btn
-              className="h-7 px-2 text-[10px]"
+              className="h-7 px-2 text-[11px]"
               onClick={() =>
                 void sharePin(
                   live.background
@@ -900,18 +900,18 @@ export function ScreensTab({ live, nextSlide }: Props) {
             >
               <ImageIcon size={10} /> Fondo
             </Btn>
-            <Btn className="h-7 px-2 text-[10px]" onClick={() => void applyMode('logo', 'Logo')}>
+            <Btn className="h-7 px-2 text-[11px]" onClick={() => void applyMode('logo', 'Logo')}>
               <ImageIcon size={10} /> Logo
             </Btn>
-            <Btn className="h-7 px-2 text-[10px]" onClick={() => void applyMode('black', 'Negro')}>
+            <Btn className="h-7 px-2 text-[11px]" onClick={() => void applyMode('black', 'Negro')}>
               <Ban size={10} /> Negro
             </Btn>
-            <Btn className="h-7 px-2 text-[10px]" onClick={() => void applyMode('live', 'Programa en vivo')}>
+            <Btn className="h-7 px-2 text-[11px]" onClick={() => void applyMode('live', 'Programa en vivo')}>
               <Radio size={10} /> En vivo
             </Btn>
 
             <div className="ml-auto flex items-center gap-2">
-              <label className="flex items-center gap-1 text-[10px] text-slate-400">
+              <label className="flex items-center gap-1 text-[11px] text-slate-400">
                 <input
                   type="checkbox"
                   className="accent-accent-500"
@@ -920,7 +920,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                 />
                 Todas
               </label>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[11px] text-slate-400">
                 {selected.size ? `${selected.size} marcadas` : 'sin marcar = todas'}
               </span>
             </div>
@@ -939,9 +939,9 @@ export function ScreensTab({ live, nextSlide }: Props) {
               type="button"
               disabled={!free || !available}
               onClick={() => free && addScreen(display.id)}
-              title={free ? 'Añadir una pantalla en este monitor' : undefined}
+              aria-label={free ? 'Añadir una pantalla en este monitor' : undefined} title={free ? 'Añadir una pantalla en este monitor' : undefined}
               className={cx(
-                'rounded-lg border px-2 py-1 text-left text-[10px] transition',
+                'rounded-lg border px-2 py-1 text-left text-[11px] transition',
                 assigned.length || isMain ? 'border-accent-600/60 bg-accent-950/30' : 'border-cab-700 bg-cab-900',
                 free && 'hover:border-accent-500 hover:bg-cab-800',
               )}
@@ -950,7 +950,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                 <Monitor size={11} /> {display.label}
                 {isMain ? ' · Programa' : display.primary ? ' · Principal' : ''}
               </div>
-              <div className="text-slate-500">
+              <div className="text-slate-400">
                 {display.width}×{display.height}
                 {assigned.length ? ` · ${assigned.map((screen) => screen.name).join(', ')}` : ''}
                 {free ? ' · Libre (clic para añadir)' : ''}
@@ -961,9 +961,9 @@ export function ScreensTab({ live, nextSlide }: Props) {
 
       {screens.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-cab-700 bg-cab-900/40 p-8 text-center">
-          <Monitor size={30} className="text-slate-600" />
+          <Monitor size={30} className="text-slate-500" />
           <div className="text-sm font-semibold text-slate-300">Aún no hay pantallas extra</div>
-          <p className="max-w-md text-[11px] leading-relaxed text-slate-500">
+          <p className="max-w-md text-[11px] leading-relaxed text-slate-400">
             Conecta un monitor o proyector y pulsa “Añadir pantalla”. Cada pantalla puede mostrar lo mismo que la salida
             principal, contenido fijo, negro o el logo. También puedes compartir cualquier contenido a varias pantallas a
             la vez.
@@ -1032,8 +1032,8 @@ export function ScreensTab({ live, nextSlide }: Props) {
                   />
                   <span
                     className={cx(
-                      'rounded px-1.5 py-0.5 text-[9px] font-bold',
-                      openIds.has(screen.id) ? 'bg-emerald-950 text-emerald-300' : 'bg-cab-800 text-slate-500',
+                      'rounded px-1.5 py-0.5 text-[11px] font-bold',
+                      openIds.has(screen.id) ? 'bg-emerald-950 text-emerald-300' : 'bg-cab-800 text-slate-400',
                     )}
                   >
                     {openIds.has(screen.id) ? 'ABIERTA' : 'CERRADA'}
@@ -1046,7 +1046,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                     <Copy size={11} />
                   </Btn>
                   <Btn
-                    className="h-7 px-2 text-[10px]"
+                    className="h-7 px-2 text-[11px]"
                     variant={screen.enabled ? 'ghost' : 'primary'}
                     onClick={() => void patchScreen(screen.id, { enabled: !screen.enabled })}
                     title={screen.enabled ? 'Cerrar esta pantalla' : 'Abrir esta pantalla'}
@@ -1058,7 +1058,10 @@ export function ScreensTab({ live, nextSlide }: Props) {
                     variant="danger"
                     className="h-7 w-7 p-0"
                     title="Eliminar pantalla"
-                    onClick={() => void persist(screensRef.current.filter((candidate) => candidate.id !== screen.id))}
+                    onClick={() => {
+                      if (!window.confirm(`¿Eliminar la pantalla “${screen.name}”?`)) return
+                      void persist(screensRef.current.filter((candidate) => candidate.id !== screen.id))
+                    }}
                   >
                     <Trash2 size={12} />
                   </Btn>
@@ -1095,7 +1098,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                               onClick={() => void patchScreen(screen.id, { mode: option.id })}
                               title={option.label}
                               className={cx(
-                                'flex h-7 items-center justify-center gap-1 whitespace-nowrap rounded border px-1 text-[9px] font-semibold transition',
+                                'flex h-7 items-center justify-center gap-1 whitespace-nowrap rounded border px-1 text-[11px] font-semibold transition',
                                 screen.mode === option.id
                                   ? 'border-accent-500/60 bg-accent-500/15 text-accent-200'
                                   : 'border-cab-700 bg-cab-950 text-slate-400 hover:text-white',
@@ -1110,27 +1113,27 @@ export function ScreensTab({ live, nextSlide }: Props) {
                     </div>
 
                     {monitorMissing && (
-                      <div className="text-[10px] text-amber-400">
+                      <div className="text-[11px] text-amber-400">
                         El monitor asignado no está conectado; la ventana se abrirá libre.
                       </div>
                     )}
                     {!monitorMissing && screen.displayId !== null && screen.displayId === info?.mainDisplayId && (
-                      <div className="text-[10px] text-amber-400">
+                      <div className="text-[11px] text-amber-400">
                         Este monitor también lo usa la salida principal; las ventanas se superpondrán.
                       </div>
                     )}
                     {!monitorMissing &&
                       screen.displayId !== null &&
                       screens.some((other) => other.id !== screen.id && other.displayId === screen.displayId) && (
-                        <div className="text-[10px] text-amber-400">
+                        <div className="text-[11px] text-amber-400">
                           Otra pantalla ya está asignada a este monitor.
                         </div>
                       )}
 
                     <div className="rounded-lg border border-cab-700 bg-cab-950/50 p-2">
                       <div className="mb-1 flex items-center justify-between gap-2">
-                        <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500">Contenido</span>
-                        <span className="truncate text-[9px] text-slate-500">{previewLabel}</span>
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Contenido</span>
+                        <span className="truncate text-[11px] text-slate-400">{previewLabel}</span>
                       </div>
 
                       {screen.mode === 'pinned' ? (
@@ -1140,12 +1143,12 @@ export function ScreensTab({ live, nextSlide }: Props) {
                               {screen.pin?.label ?? 'Sin contenido fijo'}
                             </div>
                             {screen.pin && (
-                              <div className="text-[10px] text-slate-500">
+                              <div className="text-[11px] text-slate-400">
                                 Fijado {new Date(screen.pin.updatedAt).toLocaleTimeString()}
                               </div>
                             )}
                           </div>
-                          <Btn className="h-7 px-2 text-[10px]" onClick={() => setPickerFor(screen.id)}>
+                          <Btn className="h-7 px-2 text-[11px]" onClick={() => setPickerFor(screen.id)}>
                             Elegir…
                           </Btn>
                           {screen.pin && (
@@ -1160,7 +1163,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                           )}
                         </div>
                       ) : (
-                        <div className="text-[10px] leading-relaxed text-slate-500">
+                        <div className="text-[11px] leading-relaxed text-slate-400">
                           {screen.mode === 'live'
                             ? 'Esta pantalla muestra exactamente lo que está al aire en la salida principal.'
                             : screen.mode === 'black'
@@ -1171,7 +1174,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
 
                       <div className="mt-1.5 flex flex-wrap gap-1">
                         <Btn
-                          className="h-6 px-2 text-[9px]"
+                          className="h-6 px-2 text-[11px]"
                           onClick={() => void shareToScreen(screen, pinFromLive(), 'Lo que está al aire')}
                           disabled={!live.slide && !live.background}
                           title="Fijar en esta pantalla lo que está al aire"
@@ -1179,7 +1182,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                           <Radio size={9} /> Al aire
                         </Btn>
                         <Btn
-                          className="h-6 px-2 text-[9px]"
+                          className="h-6 px-2 text-[11px]"
                           onClick={() =>
                             void shareToScreen(
                               screen,
@@ -1193,7 +1196,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                           <SkipForward size={9} /> Siguiente
                         </Btn>
                         <Btn
-                          className="h-6 px-2 text-[9px]"
+                          className="h-6 px-2 text-[11px]"
                           onClick={() =>
                             void shareToScreen(
                               screen,
@@ -1214,7 +1217,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                           <ImageIcon size={9} /> Fondo
                         </Btn>
                         <Btn
-                          className="h-6 px-2 text-[9px]"
+                          className="h-6 px-2 text-[11px]"
                           onClick={() => identify(screen)}
                           title="Mostrar el nombre de esta pantalla durante 4 segundos"
                         >
@@ -1224,7 +1227,7 @@ export function ScreensTab({ live, nextSlide }: Props) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[9px] font-bold uppercase tracking-wide text-slate-500">Mostrar</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Mostrar</span>
                       <ChipToggle
                         active={screen.showText !== false}
                         onClick={() => void patchScreen(screen.id, { showText: screen.showText === false })}
@@ -1250,9 +1253,9 @@ export function ScreensTab({ live, nextSlide }: Props) {
                   </div>
 
                   <div className="space-y-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Vista previa</div>
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Vista previa</div>
                     <ScreenPreview state={previewState} />
-                    <div className="truncate text-[10px] text-slate-500">
+                    <div className="truncate text-[11px] text-slate-400">
                       {display ? `${display.label} · ${display.width}×${display.height}` : 'Ventana libre (sin monitor)'}
                     </div>
                   </div>

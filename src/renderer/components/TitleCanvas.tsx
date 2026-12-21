@@ -172,12 +172,12 @@ export function TitleCanvas({
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <Btn className="h-7 px-2 text-[10px]" onClick={onAddLine}>
+        <Btn className="h-7 px-2 text-[11px]" onClick={onAddLine}>
           <Plus size={11} /> Añadir texto
         </Btn>
         {selected && selected !== 'logo' && (
           <Btn
-            className="h-7 px-2 text-[10px]"
+            className="h-7 px-2 text-[11px]"
             variant="danger"
             disabled={design.lines.length <= 1}
             onClick={() => {
@@ -190,7 +190,7 @@ export function TitleCanvas({
         )}
         {selected && (
           <Btn
-            className="h-7 px-2 text-[10px]"
+            className="h-7 px-2 text-[11px]"
             onClick={() => {
               if (selected === 'logo') {
                 onPatchDesign({ logoX: 50, logoY: 4 })
@@ -208,7 +208,7 @@ export function TitleCanvas({
             <RotateCcw size={11} /> Centrar
           </Btn>
         )}
-        <span className="ml-auto flex items-center gap-1 text-[9px] text-slate-500">
+        <span className="ml-auto flex items-center gap-1 text-[11px] text-slate-400">
           <Move size={10} /> Arrastra · doble clic para escribir · flechas para ajustar
         </span>
       </div>
@@ -293,7 +293,7 @@ export function TitleCanvas({
                       originWidth: logo.size,
                     })
                   }}
-                  className="absolute -bottom-1.5 -right-1.5 h-3.5 w-3.5 cursor-ns-resize rounded-sm border border-cab-950 bg-accent-400"
+                  className="absolute -bottom-1.5 -right-1.5 h-3.5 w-3.5 cursor-ns-resize rounded border border-cab-950 bg-accent-400"
                 />
               )}
             </div>
@@ -330,7 +330,7 @@ export function TitleCanvas({
                   setEditing(line.id)
                 }}
                 className={cx(
-                  'group cursor-move touch-none rounded-sm',
+                  'group cursor-move touch-none rounded',
                   isSelected && 'ring-1 ring-accent-400/80',
                   isEditing && 'ring-2 ring-accent-400',
                 )}
@@ -380,16 +380,16 @@ export function TitleCanvas({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-cab-700 bg-cab-900/70 px-2 py-1.5 text-[10px] text-slate-500">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-cab-700 bg-cab-900/70 px-2 py-1.5 text-[11px] text-slate-400">
         <span className="flex items-center gap-1 font-semibold text-slate-400">
           <Type size={11} /> {lines.length} elemento{lines.length === 1 ? '' : 's'} en el lienzo
         </span>
         {selectedBox && selected !== 'logo' && (
-          <span className="font-mono text-[9px] text-slate-500">
+          <span className="font-mono text-[11px] text-slate-400">
             x {Math.round(selectedBox.x)}% · y {Math.round(selectedBox.y)}% · ancho {Math.round(selectedBox.width)}%
           </span>
         )}
-        <span className="ml-auto text-[9px]">
+        <span className="ml-auto text-[11px]">
           Doble clic en el lienzo para escribir · Esc para deseleccionar
         </span>
       </div>

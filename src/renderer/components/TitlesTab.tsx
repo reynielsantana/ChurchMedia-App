@@ -162,6 +162,7 @@ export function TitlesTab({ onSend, onAdd }: Props) {
 
   const removeDesign = () => {
     if (!design) return
+    if (!window.confirm(`¿Eliminar el diseño “${design.name}”?`)) return
     const remaining = data.titleDesigns.filter((item) => item.id !== design.id)
     setData((d) => ({ ...d, titleDesigns: remaining }))
     setSelectedId(remaining[0]?.id ?? null)
@@ -295,14 +296,14 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                 <Type size={12} className="shrink-0 text-accent-400" />
                 <span className="truncate text-[11px] font-bold">{item.name}</span>
               </div>
-              <div className="mt-0.5 flex items-center gap-1 truncate text-[9px] text-slate-500">
+              <div className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-400">
                 {item.canvas && <Move size={9} className="shrink-0 text-accent-400" />}
                 {item.lines.length} elemento(s)
               </div>
             </button>
           ))}
           {!data.titleDesigns.length && (
-            <div className="rounded-lg border border-dashed border-cab-700 p-3 text-center text-[10px] text-slate-500">
+            <div className="rounded-lg border border-dashed border-cab-700 p-3 text-center text-[11px] text-slate-400">
               Crea tu primer título para el tema del servicio.
             </div>
           )}
@@ -367,7 +368,7 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                   </Btn>
                 </>
               )}
-              <div className="rounded-lg border border-cab-700 bg-cab-900/70 p-2 text-[10px] leading-relaxed text-slate-500">
+              <div className="rounded-lg border border-cab-700 bg-cab-900/70 p-2 text-[11px] leading-relaxed text-slate-400">
                 Arrastra los textos y el logo para colocarlos donde quieras, ajusta el ancho con el tirador y haz doble
                 clic para escribir directamente. El afiche se proyecta a pantalla completa y puede usarse en el show o
                 al terminar la cuenta regresiva.
@@ -405,7 +406,7 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                     {(['left', 'center', 'right'] as const).map((align) => (
                       <Btn
                         key={align}
-                        className="px-1 py-1 text-[10px]"
+                        className="px-1 py-1 text-[11px]"
                         active={design.align === align}
                         onClick={() => patchDesign({ align })}
                       >
@@ -415,7 +416,7 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                   </div>
                 </Field>
                 <Field label="Logo de la iglesia">
-                  <label className="mt-1 flex cursor-pointer items-center gap-2 text-[10px] font-normal normal-case tracking-normal text-slate-300">
+                  <label className="mt-1 flex cursor-pointer items-center gap-2 text-[11px] font-normal normal-case tracking-normal text-slate-300">
                     <input
                       type="checkbox"
                       className="accent-accent-500"
@@ -445,10 +446,10 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                 <div className="rounded-lg border border-cab-700 bg-cab-900/70 p-2">
                   <div className="mb-1.5 flex items-center gap-1.5">
                     <AlignCenter size={12} className="text-accent-400" />
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
                       Alinear en el lienzo
                     </span>
-                    <span className="ml-auto text-[9px] text-slate-500">
+                    <span className="ml-auto text-[11px] text-slate-400">
                       {selectedLine ? 'selección' : 'todo el afiche'}
                     </span>
                   </div>
@@ -481,10 +482,10 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                     )}
                   </div>
                   <div className="mt-1.5 grid grid-cols-2 gap-1">
-                    <Btn className="h-7 px-1 text-[9px]" onClick={distributeColumn} title="Distribuir en columna centrada">
+                    <Btn className="h-7 px-1 text-[11px]" onClick={distributeColumn} title="Distribuir en columna centrada">
                       <AlignVerticalJustifyCenter size={11} /> Columna
                     </Btn>
-                    <Btn className="h-7 px-1 text-[9px]" onClick={centerAll} title="Centrar todos los textos">
+                    <Btn className="h-7 px-1 text-[11px]" onClick={centerAll} title="Centrar todos los textos">
                       <AlignHorizontalJustifyCenter size={11} /> Centrar todo
                     </Btn>
                   </div>
@@ -496,7 +497,7 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                       {(['top', 'center', 'bottom'] as const).map((valign) => (
                         <Btn
                           key={valign}
-                          className="px-1 py-1 text-[10px]"
+                          className="px-1 py-1 text-[11px]"
                           active={design.valign === valign}
                           onClick={() => patchDesign({ valign })}
                         >
@@ -521,8 +522,8 @@ export function TitlesTab({ onSend, onAdd }: Props) {
 
               <div className="flex items-center gap-1.5">
                 <Palette size={13} className="text-accent-400" />
-                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Elementos</span>
-                <Btn className="ml-auto h-7 px-2 text-[10px]" onClick={addLine}>
+                <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Elementos</span>
+                <Btn className="ml-auto h-7 px-2 text-[11px]" onClick={addLine}>
                   <Plus size={12} /> Añadir texto
                 </Btn>
               </div>
@@ -538,7 +539,7 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                     )}
                   >
                     <div className="mb-1.5 flex items-center gap-1">
-                      <span className="w-3 text-[9px] font-bold text-slate-500">{index + 1}</span>
+                      <span className="w-3 text-[11px] font-bold text-slate-400">{index + 1}</span>
                       <input
                         className="min-w-0 flex-1 rounded bg-cab-900 px-2 py-1 text-xs text-slate-100 outline-none ring-1 ring-white/10 focus:ring-accent-500"
                         value={line.text}
@@ -632,21 +633,21 @@ export function TitlesTab({ onSend, onAdd }: Props) {
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-1">
                       <Btn
-                        className="h-7 px-2 text-[10px] font-black"
+                        className="h-7 px-2 text-[11px] font-black"
                         active={line.bold}
                         onClick={() => patchLine(line.id, { bold: !line.bold })}
                       >
                         B
                       </Btn>
                       <Btn
-                        className="h-7 px-2 text-[10px] italic"
+                        className="h-7 px-2 text-[11px] italic"
                         active={line.italic}
                         onClick={() => patchLine(line.id, { italic: !line.italic })}
                       >
                         I
                       </Btn>
                       <Btn
-                        className="h-7 px-2 text-[10px]"
+                        className="h-7 px-2 text-[11px]"
                         active={line.uppercase}
                         onClick={() => patchLine(line.id, { uppercase: !line.uppercase })}
                       >
@@ -659,7 +660,7 @@ export function TitlesTab({ onSend, onAdd }: Props) {
                             title={color}
                             onClick={() => patchLine(line.id, { color })}
                             className={cx(
-                              'h-5 w-5 rounded-full border transition-transform hover:scale-110',
+                              'h-5 w-5 rounded-full border transition-transform',
                               line.color.toLowerCase() === color.toLowerCase()
                                 ? 'border-white ring-1 ring-accent-400'
                                 : 'border-white/20',
@@ -676,9 +677,9 @@ export function TitlesTab({ onSend, onAdd }: Props) {
           </div>
         </section>
       ) : (
-        <section className="flex items-center justify-center rounded-xl border border-dashed border-cab-700 text-center text-[11px] text-slate-500">
+        <section className="flex items-center justify-center rounded-xl border border-dashed border-cab-700 text-center text-[11px] text-slate-400">
           <div>
-            <Type size={22} className="mx-auto mb-2 text-slate-600" />
+            <Type size={22} className="mx-auto mb-2 text-slate-500" />
             Crea un título para el tema de tu culto.
             <div className="mt-2">
               <Btn variant="primary" onClick={createDesign}><Plus size={13} /> Nuevo título</Btn>

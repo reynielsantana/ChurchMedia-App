@@ -64,9 +64,9 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
             <div className="mb-1 flex items-center justify-between gap-2">
               <div>
                 <div className="text-[11px] font-bold text-slate-200">{row.label}</div>
-                <div className="text-[10px] text-slate-500">{row.hint}</div>
+                <div className="text-[11px] text-slate-400">{row.hint}</div>
               </div>
-              <Btn className="h-8 px-2 text-[10px]" onClick={() => void copy(row.label, row.url)}>
+              <Btn className="h-8 px-2 text-[11px]" onClick={() => void copy(row.label, row.url)}>
                 {copied === row.label ? <Check size={12} /> : <Copy size={12} />}
                 {copied === row.label ? 'Copiado' : 'Copiar'}
               </Btn>
@@ -75,7 +75,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
               readOnly
               value={row.url}
               onFocus={(e) => e.target.select()}
-              className="w-full rounded bg-cab-900 px-2 py-1 font-mono text-[10px] text-accent-300 outline-none ring-1 ring-cab-700"
+              className="w-full rounded bg-cab-900 px-2 py-1 font-mono text-[11px] text-accent-300 outline-none ring-1 ring-cab-700"
             />
           </div>
         ))}
@@ -86,13 +86,13 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
           <div className="mb-1 flex items-center justify-between gap-2">
             <div>
               <div className="text-[11px] font-bold text-slate-200">Archivo para OBS Text</div>
-              <div className="text-[10px] text-slate-500">
+              <div className="text-[11px] text-slate-400">
                 Úsalo en una fuente «Texto (GDI+)» que lea desde archivo.
               </div>
             </div>
             <div className="flex gap-1">
               <Btn
-                className="h-8 px-2 text-[10px]"
+                className="h-8 px-2 text-[11px]"
                 onClick={async () => {
                   if (!window.electronAPI) return
                   const next = await window.electronAPI.textPickFile()
@@ -103,7 +103,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
               </Btn>
               {file && (
                 <Btn
-                  className="h-8 px-2 text-[10px]"
+                  className="h-8 px-2 text-[11px]"
                   onClick={async () => {
                     if (!window.electronAPI) return
                     await window.electronAPI.textClearFile()
@@ -115,14 +115,14 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
               )}
             </div>
           </div>
-          <div className="truncate font-mono text-[10px] text-accent-300">
+          <div className="truncate font-mono text-[11px] text-accent-300">
             {file ? file : 'Sin archivo seleccionado.'}
           </div>
         </div>
       )}
 
-      <div className="flex items-center gap-2 text-[10px] text-slate-500">
-        <Radio size={12} className={remote?.running ? 'text-emerald-400' : 'text-slate-600'} />
+      <div className="flex items-center gap-2 text-[11px] text-slate-400">
+        <Radio size={12} className={remote?.running ? 'text-emerald-400' : 'text-slate-500'} />
         {remote?.running
           ? `Servidor activo en el puerto ${remote.port}.`
           : 'El servidor web está apagado: enciéndelo desde el botón QR para que OBS pueda leer el texto.'}
@@ -141,7 +141,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
         {PRESETS.map((preset) => (
           <Btn
             key={preset.label}
-            className="h-8 px-2 text-[10px]"
+            className="h-8 px-2 text-[11px]"
             active={template === preset.value}
             onClick={() => onChange(preset.value)}
           >
@@ -150,7 +150,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
         ))}
       </div>
 
-      <div className="text-[10px] leading-relaxed text-slate-500">
+      <div className="text-[11px] leading-relaxed text-slate-400">
         Marcadores: <span className="font-mono text-slate-300">{'{reference}'}</span>{' '}
         <span className="font-mono text-slate-300">{'{title}'}</span>{' '}
         <span className="font-mono text-slate-300">{'{section}'}</span>{' '}
@@ -159,7 +159,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
       </div>
 
       <div>
-        <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Vista previa</div>
+        <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Vista previa</div>
         <pre className="min-h-[64px] whitespace-pre-wrap rounded-lg border border-cab-700 bg-black/60 p-3 font-mono text-[11px] leading-relaxed text-emerald-200">
 {preview || 'Sin diapositiva al aire.'}
         </pre>

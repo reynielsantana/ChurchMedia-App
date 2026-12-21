@@ -16,7 +16,7 @@ const CATEGORIES: Array<{ id: LibraryCategory; label: string; icon: typeof BookO
 export function Sidebar({ active, onNavigate, data }: { active: LibraryCategory; onNavigate: (cat: LibraryCategory) => void; data: AppData }) {
   return (
     <aside className="flex w-[216px] shrink-0 flex-col border-r border-cab-700 bg-cab-900">
-      <div className="flex h-8 shrink-0 items-center justify-between border-b border-cab-700 bg-cab-950 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <div className="flex h-8 shrink-0 items-center justify-between border-b border-cab-700 bg-cab-950 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
         Biblioteca
       </div>
       <nav className="shrink-0 p-1.5">
@@ -38,8 +38,8 @@ export function Sidebar({ active, onNavigate, data }: { active: LibraryCategory;
         ))}
       </nav>
       <div className="min-h-0 flex-1 overflow-auto border-t border-cab-700 p-2">
-        <div className="text-[9px] font-bold uppercase tracking-wider text-slate-600">Resumen</div>
-        <ul className="mt-1.5 space-y-1 text-[10px] text-slate-400">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Resumen</div>
+        <ul className="mt-1.5 space-y-1 text-[11px] text-slate-400">
           <li>Songs: <b className="text-slate-200">{data.songs.length}</b></li>
           <li>Biblias: <b className="text-slate-200">{data.bibles.length}</b></li>
           <li>Fondos: <b className="text-slate-200">{data.backgrounds.length}</b></li>

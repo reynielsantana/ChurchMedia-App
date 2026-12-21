@@ -470,7 +470,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
 
       {dragActive && (
         <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-cab-950/85 p-6 backdrop-blur-sm">
-          <div className="rounded-2xl border-2 border-dashed border-accent-500 bg-cab-900/80 px-10 py-8 text-center shadow-2xl">
+          <div className="rounded-xl border-2 border-dashed border-accent-500 bg-cab-900/80 px-10 py-8 text-center shadow-2xl">
             <FileUp size={30} className="mx-auto text-accent-400" />
             <div className="mt-2 text-sm font-bold text-white">Suelta las letras aquí</div>
             <div className="mt-1 text-[11px] text-slate-400">.txt · .lrc · .md · puedes soltar varias canciones</div>
@@ -493,12 +493,12 @@ export function SongsTab({ onSend, onAdd }: Props) {
             </span>
             Canciones
           </span>
-          <span className="rounded-full bg-cab-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">{data.songs.length}</span>
+          <span className="rounded-full bg-cab-800 px-2 py-0.5 text-[11px] font-bold text-slate-300">{data.songs.length}</span>
         </div>
 
         <div className="space-y-2 border-b border-cab-700 p-2.5">
           <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
             <input
               className={cx(inputClass, 'h-8 pl-7 text-[11px]')}
               placeholder="Buscar canción, autor o etiqueta…"
@@ -512,7 +512,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                 type="button"
                 onClick={() => setActiveTag(null)}
                 className={cx(
-                  'rounded-full px-2.5 py-1 text-[9px] font-bold transition-colors',
+                  'rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors',
                   activeTag === null ? 'bg-accent-500 text-cab-950' : 'bg-cab-800 text-slate-400 hover:text-slate-200',
                 )}
               >
@@ -524,7 +524,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                   type="button"
                   onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                   className={cx(
-                    'rounded-full px-2.5 py-1 text-[9px] font-bold transition-colors',
+                    'rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors',
                     activeTag === tag ? 'bg-accent-500 text-cab-950' : 'bg-cab-800 text-slate-400 hover:text-slate-200',
                   )}
                 >
@@ -560,12 +560,12 @@ export function SongsTab({ onSend, onAdd }: Props) {
                     {item.title}
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
-                    <span className="rounded bg-cab-800 px-1.5 py-0.5 text-[9px] font-bold text-slate-400">
+                    <span className="rounded bg-cab-800 px-1.5 py-0.5 text-[11px] font-bold text-slate-400">
                       {item.sections.length}
                     </span>
                     <button
                       type="button"
-                      className="rounded p-0.5 text-slate-500 hover:bg-cab-700 hover:text-accent-400"
+                      className="rounded p-0.5 text-slate-400 hover:bg-cab-700 hover:text-accent-400"
                       title={`Buscar “${item.title}” en Google / letras.com`}
                       onClick={(e) => { e.stopPropagation(); openSearch(item.title, item.artist) }}
                     >
@@ -573,18 +573,18 @@ export function SongsTab({ onSend, onAdd }: Props) {
                     </button>
                   </span>
                 </div>
-                <span className="mt-0.5 block truncate text-[10px] text-slate-500">{item.artist || 'Autor desconocido'}</span>
-                <span className="mt-0.5 block truncate text-[10px] italic text-slate-600">{firstLine(item)}</span>
-                <span className="mt-1.5 flex items-center gap-1.5 text-[9px] text-slate-500">
+                <span className="mt-0.5 block truncate text-[11px] text-slate-400">{item.artist || 'Autor desconocido'}</span>
+                <span className="mt-0.5 block truncate text-[11px] italic text-slate-500">{firstLine(item)}</span>
+                <span className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-400">
                   <span>{item.sections.length} secciones</span>
                   {item.tags.slice(0, 2).map((tag) => (
-                    <span key={tag} className="rounded bg-cab-800 px-1.5 py-0.5 text-[8px] text-slate-400">{tag}</span>
+                    <span key={tag} className="rounded bg-cab-800 px-1.5 py-0.5 text-[11px] text-slate-400">{tag}</span>
                   ))}
                 </span>
               </div>
             ))}
             {filtered.length === 0 && (
-              <div className="px-2 py-10 text-center text-[11px] text-slate-500">No hay canciones con ese filtro.</div>
+              <div className="px-2 py-10 text-center text-[11px] text-slate-400">No hay canciones con ese filtro.</div>
             )}
           </div>
         </div>
@@ -617,15 +617,15 @@ export function SongsTab({ onSend, onAdd }: Props) {
                 </span>
                 <div className="min-w-0">
                   <div className="truncate text-base font-bold text-white">{song.title}</div>
-                  <div className="truncate text-[11px] text-slate-500">
+                  <div className="truncate text-[11px] text-slate-400">
                     {song.artist || 'Autor desconocido'} · {song.sections.length} secciones · {slides.length} diapositivas · {totalLines} líneas
                   </div>
                 </div>
                 <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
-                  <Btn className="h-8 text-[10px]" title="Buscar la letra dentro de la app" onClick={() => openSearch(song.title, song.artist)}>
+                  <Btn className="h-8 text-[11px]" title="Buscar la letra dentro de la app" onClick={() => openSearch(song.title, song.artist)}>
                     <ExternalLink size={13} /> <span className="hidden min-[1500px]:inline">Buscar letra</span>
                   </Btn>
-                  <Btn className="h-8 text-[10px]" title="Pegar, soltar un archivo o capturar la letra" onClick={openImport}>
+                  <Btn className="h-8 text-[11px]" title="Pegar, soltar un archivo o capturar la letra" onClick={openImport}>
                     <ListMusic size={13} /> <span className="hidden min-[1500px]:inline">Importar letra</span>
                   </Btn>
                   <Btn
@@ -635,10 +635,10 @@ export function SongsTab({ onSend, onAdd }: Props) {
                   >
                     <FileUp size={13} />
                   </Btn>
-                  <Btn className="h-8 text-[10px]" title="Añadir toda la canción al show" onClick={() => onAdd(song.title, slides, song.id, song.backgroundId)} disabled={!slides.length}>
+                  <Btn className="h-8 text-[11px]" title="Añadir toda la canción al show" onClick={() => onAdd(song.title, slides, song.id, song.backgroundId)} disabled={!slides.length}>
                     <ListPlus size={13} /> <span className="hidden min-[1500px]:inline">Añadir todo</span>
                   </Btn>
-                  <Btn variant="primary" className="h-8 text-[10px]" onClick={() => onSend(slides[0])} disabled={!slides.length}>
+                  <Btn variant="primary" className="h-8 text-[11px]" onClick={() => onSend(slides[0])} disabled={!slides.length}>
                     <Play size={13} /> Proyectar
                   </Btn>
                   <Btn variant="danger" className="h-8 px-2" title="Eliminar canción" onClick={removeSong}>
@@ -683,7 +683,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                </div>
 
                <details className="mt-2 rounded-lg border border-cab-700 bg-cab-900 p-2">
-                  <summary className="cursor-pointer text-[10px] font-bold uppercase tracking-wide text-slate-400">Tema de la canción</summary>
+                  <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wide text-slate-400">Tema de la canción</summary>
                   <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <Field label="Fuente">
                       <select className={inputClass} value={song.fontFamily ?? ''} onChange={(e) => patchSong({ fontFamily: e.target.value || undefined })}>
@@ -700,10 +700,10 @@ export function SongsTab({ onSend, onAdd }: Props) {
                       <input type="range" min={2.5} max={7} step={0.1} value={song.fontSize ?? data.settings.themes.lyrics.fontSize} onChange={(e) => patchSong({ fontSize: Number(e.target.value) })} />
                     </Field>
                     <div>
-                      <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Contraste</div>
+                      <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Contraste</div>
                       <div className="grid grid-cols-3 gap-1">
                         {(['shadow','outline','box'] as const).map((style) => (
-                          <Btn key={style} className="px-1 text-[10px]" active={(song.overlayStyle ?? data.settings.themes.lyrics.overlayStyle) === style} onClick={() => patchSong({ overlayStyle: style })}>
+                          <Btn key={style} className="px-1 text-[11px]" active={(song.overlayStyle ?? data.settings.themes.lyrics.overlayStyle) === style} onClick={() => patchSong({ overlayStyle: style })}>
                             {style === 'shadow' ? 'Sombra' : style === 'outline' ? 'Contorno' : 'Caja'}
                           </Btn>
                         ))}
@@ -714,16 +714,16 @@ export function SongsTab({ onSend, onAdd }: Props) {
 
                 <div className="mt-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                  <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
                     <ListMusic size={12} /> Secciones y letra
                   </span>
-                  <span className="text-[10px] text-slate-500">Un salto de línea = nueva línea en la diapositiva</span>
+                  <span className="text-[11px] text-slate-400">Un salto de línea = nueva línea en la diapositiva</span>
                 </div>
 
                 {song.sections.map((sec, index) => (
                   <div key={sec.id} data-section-label={sec.label} className="rounded-lg border border-cab-700 bg-cab-900 p-2.5">
                     <div className="mb-1.5 flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-cab-800 text-[9px] font-bold text-slate-400">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-cab-800 text-[11px] font-bold text-slate-400">
                         {index + 1}
                       </span>
                       <select
@@ -734,7 +734,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                         {!SECTION_LABELS.includes(sec.label) && <option>{sec.label}</option>}
                         {SECTION_LABELS.map((label) => <option key={label}>{label}</option>)}
                       </select>
-                      <span className="text-[10px] text-slate-500">{sec.lines.filter(Boolean).length} líneas</span>
+                      <span className="text-[11px] text-slate-400">{sec.lines.filter(Boolean).length} líneas</span>
                       <div className="ml-auto flex items-center gap-0.5">
                         <Btn variant="subtle" className="h-6 w-6 px-0" title="Subir sección" onClick={() => moveSection(sec.id, -1)}>
                           <ChevronUp size={12} />
@@ -760,13 +760,13 @@ export function SongsTab({ onSend, onAdd }: Props) {
                 ))}
 
                 <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-dashed border-cab-700 p-2">
-                  <span className="mr-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Añadir:</span>
+                  <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Añadir:</span>
                   {QUICK_SECTIONS.map((label) => (
-                    <Btn key={label} className="h-7 text-[10px]" onClick={() => addSection(label)}>
+                    <Btn key={label} className="h-7 text-[11px]" onClick={() => addSection(label)}>
                       <Plus size={11} /> {label}
                     </Btn>
                   ))}
-                  <Btn className="h-7 text-[10px]" onClick={() => addSection('Coro')}>
+                  <Btn className="h-7 text-[11px]" onClick={() => addSection('Coro')}>
                     <Plus size={11} /> Otra sección
                   </Btn>
                 </div>
@@ -780,7 +780,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
                 Diapositivas · {slides.length}
               </span>
-              <span className="text-[10px] text-slate-500">Clic para proyectar</span>
+              <span className="text-[11px] text-slate-400">Clic para proyectar</span>
             </div>
 
             <div className="min-h-0 flex-1 overflow-auto p-2.5">
@@ -794,16 +794,16 @@ export function SongsTab({ onSend, onAdd }: Props) {
                     title={`Proyectar ${slide.caption || slide.title}`}
                   >
                     <OutputStage state={previewState(slide)} preview />
-                    <span className="absolute left-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded bg-black/70 px-1 text-[9px] font-bold text-slate-200">
+                    <span className="absolute left-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded bg-black/70 px-1 text-[11px] font-bold text-slate-200">
                       {index + 1}
                     </span>
-                    <span className="absolute inset-x-0 bottom-0 truncate bg-black/75 px-2 py-1 text-[10px] font-semibold text-slate-200">
+                    <span className="absolute inset-x-0 bottom-0 truncate bg-black/75 px-2 py-1 text-[11px] font-semibold text-slate-200">
                       {slide.caption || slide.title}
                     </span>
                   </button>
                 ))}
                 {slides.length === 0 && (
-                  <div className="rounded-lg border border-dashed border-cab-700 px-3 py-10 text-center text-[11px] text-slate-500">
+                  <div className="rounded-lg border border-dashed border-cab-700 px-3 py-10 text-center text-[11px] text-slate-400">
                     Añade letra en las secciones para generar diapositivas.
                   </div>
                 )}
@@ -818,7 +818,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
           </aside>
         </div>
       ) : (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 text-slate-500">
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 text-slate-400">
           <Music2 size={28} />
           <div className="text-sm">Selecciona una canción o crea una nueva</div>
           <Btn variant="primary" className="mt-1" onClick={newSong}><Plus size={13} /> Nueva canción</Btn>
@@ -836,14 +836,14 @@ export function SongsTab({ onSend, onAdd }: Props) {
                   <button
                     type="button"
                     onClick={() => setSearchEngine('google')}
-                    className={cx('rounded px-2.5 py-1 text-[10px] font-bold', searchEngine === 'google' ? 'bg-accent-500 text-cab-950' : 'bg-cab-800 text-slate-300')}
+                    className={cx('rounded px-2.5 py-1 text-[11px] font-bold', searchEngine === 'google' ? 'bg-accent-500 text-cab-950' : 'bg-cab-800 text-slate-300')}
                   >
                     Google
                   </button>
                   <button
                     type="button"
                     onClick={() => setSearchEngine('letras')}
-                    className={cx('rounded px-2.5 py-1 text-[10px] font-bold', searchEngine === 'letras' ? 'bg-accent-500 text-cab-950' : 'bg-cab-800 text-slate-300')}
+                    className={cx('rounded px-2.5 py-1 text-[11px] font-bold', searchEngine === 'letras' ? 'bg-accent-500 text-cab-950' : 'bg-cab-800 text-slate-300')}
                   >
                     letras.com
                   </button>
@@ -885,7 +885,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                   <div className="flex h-full flex-col items-center justify-center gap-2 bg-cab-950 px-6 text-center text-[12px] text-slate-400">
                     <ExternalLink size={24} />
                     La búsqueda integrada está disponible en la app de escritorio.
-                    <span className="text-slate-500">Aquí puedes pegar manualmente la letra que copiaste.</span>
+                    <span className="text-slate-400">Aquí puedes pegar manualmente la letra que copiaste.</span>
                   </div>
                 )}
               </div>
@@ -893,7 +893,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
               <div className="flex min-h-0 flex-col bg-cab-900 p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Letra detectada</span>
-                  <span className="shrink-0 text-[9px] text-slate-500">
+                  <span className="shrink-0 text-[11px] text-slate-400">
                     {parsedImport.sections.length} secciones · {parsedLineCount} líneas
                   </span>
                 </div>
@@ -926,7 +926,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                   </Btn>
                 </div>
                 {searchMessage && <div className="mt-2 text-[11px] text-accent-400">{searchMessage}</div>}
-                <div className="mt-2 text-[10px] leading-relaxed text-slate-500">
+                <div className="mt-2 text-[11px] leading-relaxed text-slate-400">
                   Abre la canción en el navegador de la izquierda y pulsa{' '}
                   <span className="text-slate-300">Capturar</span> para extraer la letra automáticamente. También puedes
                   copiarla y pulsar <span className="text-slate-300">Pegar y formatear</span>: la app detecta título,
@@ -947,7 +947,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
               </span>
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white">Importar letra automáticamente</div>
-                <div className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                <div className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
                   Pega, suelta un archivo o captura la letra desde la búsqueda. Detectamos título, artista, secciones,
                   acordes y texto de la página.
                 </div>
@@ -971,7 +971,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                     type="button"
                     onClick={() => setImportTab('paste')}
                     className={cx(
-                      'rounded px-2.5 py-1 text-[10px] font-bold',
+                      'rounded px-2.5 py-1 text-[11px] font-bold',
                       importTab === 'paste' ? 'bg-accent-500 text-cab-950' : 'bg-cab-800 text-slate-300',
                     )}
                   >
@@ -981,7 +981,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                     type="button"
                     onClick={() => setImportTab('file')}
                     className={cx(
-                      'rounded px-2.5 py-1 text-[10px] font-bold',
+                      'rounded px-2.5 py-1 text-[11px] font-bold',
                       importTab === 'file' ? 'bg-accent-500 text-cab-950' : 'bg-cab-800 text-slate-300',
                     )}
                   >
@@ -1023,7 +1023,7 @@ export function SongsTab({ onSend, onAdd }: Props) {
                   >
                     <FileUp size={28} className="text-accent-400" />
                     <div className="text-[12px] font-semibold text-slate-200">Suelta aquí tus archivos de letra</div>
-                    <div className="text-[10px] text-slate-500">.txt · .lrc · .md · puedes soltar varias canciones a la vez</div>
+                    <div className="text-[11px] text-slate-400">.txt · .lrc · .md · puedes soltar varias canciones a la vez</div>
                     <Btn className="h-9" onClick={() => fileInputRef.current?.click()}>
                       <FileText size={13} /> Elegir archivos
                     </Btn>
@@ -1031,20 +1031,20 @@ export function SongsTab({ onSend, onAdd }: Props) {
                 )}
 
                 {importMessage && (
-                  <div className="mt-2 rounded-lg border border-accent-500/30 bg-accent-500/10 px-2.5 py-1.5 text-[10px] leading-relaxed text-accent-200">
+                  <div className="mt-2 rounded-lg border border-accent-500/30 bg-accent-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-accent-200">
                     {importMessage}
                   </div>
                 )}
 
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  <Btn className="h-8 text-[10px]" onClick={() => void pasteFromClipboard()}>
+                  <Btn className="h-8 text-[11px]" onClick={() => void pasteFromClipboard()}>
                     <ClipboardPaste size={12} /> Pegar del portapapeles
                   </Btn>
-                  <Btn className="h-8 text-[10px]" onClick={formatCurrent} disabled={!importText.trim()}>
+                  <Btn className="h-8 text-[11px]" onClick={formatCurrent} disabled={!importText.trim()}>
                     <Wand2 size={12} /> Detectar secciones
                   </Btn>
                   {importText && (
-                    <Btn className="h-8 text-[10px]" variant="danger" onClick={resetImport}>
+                    <Btn className="h-8 text-[11px]" variant="danger" onClick={resetImport}>
                       <Trash2 size={12} /> Limpiar
                     </Btn>
                   )}
@@ -1078,11 +1078,11 @@ export function SongsTab({ onSend, onAdd }: Props) {
                 </Field>
 
                 <div className="rounded-lg border border-cab-700 bg-cab-900 p-2">
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
                     <span className="flex items-center gap-1">
                       Vista previa
                       {parsedImport.lrc && (
-                        <span className="rounded bg-sky-500/15 px-1 py-0.5 text-[8px] text-sky-300">LRC</span>
+                        <span className="rounded bg-sky-500/15 px-1 py-0.5 text-[11px] text-sky-300">LRC</span>
                       )}
                     </span>
                     <span className="text-accent-300">{parsedImport.sections.length} secciones</span>
@@ -1095,32 +1095,32 @@ export function SongsTab({ onSend, onAdd }: Props) {
                         className="rounded border border-cab-800 bg-cab-950/70 px-2 py-1"
                       >
                         <div className="flex items-center gap-1.5">
-                          <span className="rounded bg-accent-500/15 px-1.5 py-0.5 text-[9px] font-bold text-accent-300">
+                          <span className="rounded bg-accent-500/15 px-1.5 py-0.5 text-[11px] font-bold text-accent-300">
                             {index + 1}. {section.label}
                           </span>
-                          <span className="ml-auto text-[9px] text-slate-500">
+                          <span className="ml-auto text-[11px] text-slate-400">
                             {section.lines.filter((line) => line.trim()).length} líneas
                           </span>
                         </div>
-                        <div className="mt-0.5 truncate text-[10px] italic text-slate-500">
+                        <div className="mt-0.5 truncate text-[11px] italic text-slate-400">
                           {section.lines.find((line) => line.trim()) || '—'}
                         </div>
                       </div>
                     ))}
                     {!parsedImport.sections.length && (
-                      <div className="py-4 text-center text-[10px] text-slate-500">
+                      <div className="py-4 text-center text-[11px] text-slate-400">
                         Pega una letra para ver las secciones detectadas.
                       </div>
                     )}
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between text-[9px] text-slate-500">
+                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
                     <span>{parsedLineCount} líneas en total</span>
                     {parsedImport.removed > 0 && <span>{parsedImport.removed} descartadas</span>}
                   </div>
                 </div>
 
                 {song && (
-                  <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-cab-700 bg-cab-900 p-2 text-[10px] leading-relaxed text-slate-300">
+                  <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-cab-700 bg-cab-900 p-2 text-[11px] leading-relaxed text-slate-300">
                     <input
                       type="checkbox"
                       className="mt-0.5 accent-accent-500"
