@@ -579,3 +579,10 @@ export interface PresentationImport {
 }
 
 export type WindowKind = 'control' | 'output' | 'stage' | 'overlay'
+
+/** Aviso de actualización publicado en la página de ChurchMedia. */
+export interface UpdateInfo {
+  version: string
+  url: string
+  notas?: string
+}

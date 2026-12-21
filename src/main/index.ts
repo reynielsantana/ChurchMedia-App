@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, Menu, net, protocol, screen } from 'electron'
 import { ensureMediaDir, mediaDir } from './media'
 import { registerIpc } from './ipc'
+import { checkForUpdate } from './updates'
 import { startServer, stopServer } from './server'
 import { getStore, initRuntime } from './runtime'
 import { createSplashWindow, destroyOutputWindow, destroyScreenWindows, initWindows, notifyScreensChanged, refreshScreens } from './windows'
@@ -49,6 +50,10 @@ app.whenReady().then(() => {
   initRuntime(isDev)
   registerIpc()
   initWindows()
+
+  // Aviso de actualización: una sola consulta unos segundos después de
+  // arrancar, en silencio si no hay internet. Nunca bloquea el inicio.
+  setTimeout(() => void checkForUpdate(), 4000)
 
   // Si se conecta o desconecta un monitor, recolocar las pantallas auxiliares.
   const onDisplaysChanged = () => {

@@ -12,6 +12,7 @@ import { SongsTab } from './components/SongsTab'
 import { TitlesTab } from './components/TitlesTab'
 import { ScreensTab } from './components/ScreensTab'
 import { TopBar } from './components/TopBar'
+import { UpdateBanner } from './components/UpdateBanner'
 import { Btn } from './components/ui'
 import { TransportBar } from './components/TransportBar'
 import type { ServiceItem, Slide } from '../shared/types'
@@ -256,6 +257,7 @@ export function ControlApp() {
         onWorkspaceChange={setConsoleWs}
         onNext={next}
       />
+      <UpdateBanner />
 
       <div className="flex min-h-0 min-w-0 flex-1">
         <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 p-1.5">

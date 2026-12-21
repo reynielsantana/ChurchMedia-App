@@ -10,6 +10,7 @@ import type {
   RemoteInfo,
   ScreenConfig,
   ScreensInfo,
+  UpdateInfo,
   WindowKind,
 } from '../shared/types'
 
@@ -52,6 +53,8 @@ export interface ElectronApi {
   screensRefresh: () => Promise<ScreensInfo>
   onScreens: (callback: (info: ScreensInfo) => void) => () => void
   openExternal: (url: string) => Promise<boolean>
+  updateGet: () => Promise<UpdateInfo | null>
+  onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void
   textCurrentFile: () => Promise<string | null>
   textPickFile: () => Promise<string | null>
   textClearFile: () => Promise<string | null>
@@ -112,6 +115,12 @@ const api: ElectronApi = {
     return () => ipcRenderer.removeListener('screens:changed', listener)
   },
   openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
+  updateGet: () => ipcRenderer.invoke('update:get'),
+  onUpdateAvailable: (callback) => {
+    const listener = (_event: unknown, info: UpdateInfo) => callback(info)
+    ipcRenderer.on('update:available', listener)
+    return () => ipcRenderer.removeListener('update:available', listener)
+  },
   textCurrentFile: () => ipcRenderer.invoke('text:currentFile'),
   textPickFile: () => ipcRenderer.invoke('text:pickFile'),
   textClearFile: () => ipcRenderer.invoke('text:clearFile'),

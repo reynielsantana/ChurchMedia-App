@@ -9,6 +9,7 @@ import type {
   RemoteInfo,
   ScreenConfig,
   ScreensInfo,
+  UpdateInfo,
   WindowKind,
 } from '../shared/types'
 
@@ -66,6 +67,8 @@ declare global {
       screensRefresh: () => Promise<ScreensInfo>
       onScreens: (callback: (info: ScreensInfo) => void) => () => void
       openExternal: (url: string) => Promise<boolean>
+      updateGet: () => Promise<UpdateInfo | null>
+      onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void
       textCurrentFile: () => Promise<string | null>
       textPickFile: () => Promise<string | null>
       textClearFile: () => Promise<string | null>

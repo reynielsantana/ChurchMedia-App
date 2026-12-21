@@ -22,6 +22,7 @@ import { parsePptxBuffer } from '../shared/pptx'
 import { applyScreens, createStageWindow, moveOutputToSecondary, notifyScreensChanged, recreateOutputWindow, refreshScreens, screensInfo } from './windows'
 import { loadBibleCatalog, loadBundledBible, loadBundledBibleById } from './bible'
 import { remoteInfo, startServer, stopServer } from './server'
+import { getPendingUpdate } from './updates'
 
 type MediaKind = 'image' | 'video' | 'audio' | 'any'
 
@@ -373,6 +374,8 @@ export function registerIpc(): void {
     }
     return remoteInfo(enabled)
   })
+
+  ipcMain.handle('update:get', async () => getPendingUpdate())
 
   ipcMain.handle('shell:openExternal', async (_event, url: string) => {
     await shell.openExternal(url)
