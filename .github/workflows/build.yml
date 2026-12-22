@@ -45,7 +45,7 @@ jobs:
           generate_release_notes: false
 
   build-mac:
-    runs-on: macos-13
+    runs-on: macos-15-intel
     env:
       # Sin firma por ahora: evita que electron-builder busque certificado.
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
