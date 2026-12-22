@@ -23,10 +23,21 @@ win:
     - nsis
   artifactName: ChurchMedia-Setup-${version}.${ext}
 mac:
+  # Sin firma ni notarización por ahora (sin cuenta de Apple Developer):
+  # identity null + CSC_IDENTITY_AUTO_DISCOVERY=false en CI evitan que
+  # electron-builder busque un certificado. macOS mostrará advertencia de
+  # Gatekeeper la primera vez (clic derecho → Abrir).
+  identity: null
+  category: public.app-category.utilities
+  icon: build/icon.icns
   target:
-    - dmg
-  artifactName: ChurchProjectionStudio-${version}.${ext}
+    - target: dmg
+      arch:
+        - universal
+  artifactName: ChurchMedia-${version}-mac.${ext}
+  extendInfo:
+    NSMicrophoneUsageDescription: ChurchMedia usa el micrófono para seguir la lectura bíblica y avanzar los versículos automáticamente.
 linux:
   target:
     - AppImage
-  artifactName: ChurchProjectionStudio-${version}.${ext}
+  artifactName: ChurchMedia-${version}.${ext}
