@@ -274,16 +274,31 @@ interface WhisperJson {
   transcription?: Array<{
     offsets?: { from: number; to: number }
     text?: string
+    tokens?: Array<{
+      text?: string
+      id?: number
+      t_dtw?: number
+      offsets?: { from: number; to: number }
+    }>
   }>
 }
 
 /**
- * Transcribe un WAV 16 kHz mono con tiempos por palabra
- * (whisper-cli -ml 1 -oj: cada segmento es una palabra con offsets en ms).
+ * Transcribe un WAV 16 kHz mono con tiempos por palabra.
+ *
+ * IMPORTANTE (medido con audio real el 2026-12-22): los offsets normales de
+ * whisper.cpp (-ml 1) NO son tiempos reales: reparten las palabras desde el
+ * inicio de cada ventana de 30 s ignorando intros y silencios (una intro de
+ * 6 s colocaba el primer cue en 0 y el último en 60 s en una canción de
+ * 36 s; error medio 3,2 s por línea). Los tiempos buenos salen de DTW
+ * (-dtw small -nfa -ojf): cada token trae t_dtw en centisegundos y el error
+ * medido baja a ~0,44 s, con un sesgo sistemático de +0,4 s que corrige la
+ * alineación. Sin DTW (Seguir lectura, donde solo importa el texto) se usa
+ * la salida por palabra de siempre, más rápida.
  */
 export async function transcribeWav(
   wav: Buffer,
-  options: { language?: string; prompt?: string } = {},
+  options: { language?: string; prompt?: string; wordTimes?: boolean } = {},
 ): Promise<TranscribedWord[]> {
   const asset = binaryAsset()
   if (!asset) throw new Error(whisperStatus().message ?? 'Motor de voz no disponible.')
@@ -301,14 +316,21 @@ export async function transcribeWav(
       '-m', modelPath,
       '-f', wavPath,
       '-l', options.language ?? 'es',
-      '-ml', '1',
-      '-sow',
       '-sns',
-      '-oj',
       '-of', tmpBase,
       '-nt',
       '-np',
+      // Determinista y sin caídas a temperaturas altas que inventan texto
+      // en los silencios/intros musicales.
+      '-tp', '0',
+      '-nf',
     ]
+    if (options.wordTimes) {
+      // DTW exige flash-attention apagado; sin -nfa, t_dtw viene en -1.
+      args.push('-ojf', '-dtw', 'small', '-nfa')
+    } else {
+      args.push('-ml', '1', '-sow', '-oj')
+    }
     if (options.prompt) args.push('--prompt', options.prompt.slice(0, 600))
     // Una canción de 6 minutos con el modelo small en CPU modesta puede
     // tardar varios minutos; el límite es generoso pero finito.
@@ -317,10 +339,31 @@ export async function transcribeWav(
     const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8')) as WhisperJson
     const words: TranscribedWord[] = []
     for (const segment of parsed.transcription ?? []) {
+      if (options.wordTimes && segment.tokens?.length) {
+        // Agrupa tokens en palabras: un token que empieza con espacio abre
+        // palabra nueva. t_dtw viene en centisegundos.
+        let current: TranscribedWord | null = null
+        for (const token of segment.tokens) {
+          if ((token.id ?? 0) >= 50257) continue // tokens especiales
+          const raw = token.text ?? ''
+          if (!raw) continue
+          const atMs = token.t_dtw !== undefined && token.t_dtw >= 0
+            ? token.t_dtw * 10
+            : (token.offsets?.from ?? segment.offsets?.from ?? 0)
+          if (/^\s/.test(raw) || !current) {
+            if (current && current.text) words.push(current)
+            current = { text: raw.trim(), startMs: atMs, endMs: atMs }
+          } else {
+            current.text += raw.trim()
+            current.endMs = atMs
+          }
+        }
+        if (current && current.text) words.push(current)
+        continue
+      }
       const text = (segment.text ?? '').trim()
       // Descarta marcas tipo [Música] o (aplausos): no son letra.
       if (!text || !segment.offsets || /^[\[(]/.test(text)) continue
-      // -ml 1 parte por palabra, pero por seguridad se divide si viene junto.
       const parts = text.split(/\s+/)
       const span = Math.max(1, segment.offsets.to - segment.offsets.from)
       parts.forEach((part, index) => {
@@ -331,7 +374,10 @@ export async function transcribeWav(
         })
       })
     }
+    // Fuera marcas y palabras sin letras; orden cronológico estricto.
     return words
+      .filter((word) => /[a-záéíóúñü]/i.test(word.text) && !/^[\[(]/.test(word.text))
+      .sort((a, b) => a.startMs - b.startMs)
   } catch (error) {
     logError('whisper:transcribe', error)
     throw error instanceof Error

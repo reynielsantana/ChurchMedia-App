@@ -104,7 +104,7 @@ export function DetectLyricsRunDialog({ open, project, song, songs, suggestedSon
       setStep(`Escuchando la pista «${stem.name}»… Esto puede tardar unos minutos según la computadora.`)
       const wav = await stemToWav16k(stem.url)
       const prompt = chosenSong.sections.flatMap((s) => s.lines).join(' ').slice(0, 500)
-      const transcribed = await window.electronAPI.whisperTranscribe({ wav, prompt })
+      const transcribed = await window.electronAPI.whisperTranscribe({ wav, prompt, wordTimes: true })
       if (!transcribed.ok) throw new Error(transcribed.error ?? 'No se pudo analizar el audio.')
       if (cancelled.current) return
       setStep('Colocando las letras en la secuencia…')

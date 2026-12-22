@@ -23,6 +23,8 @@ export interface AlignedLine {
   startMs: number | null
   /** 0..1: proporción de palabras de la línea emparejadas. */
   confidence: number
+  /** true si el tiempo se estimó entre dos líneas vecinas localizadas. */
+  estimated?: boolean
 }
 
 /** Minúsculas, sin acentos ni puntuación: "¡Gloria!" -> "gloria". */
@@ -163,7 +165,11 @@ export function alignLyrics(lines: string[], heard: HeardWord[]): AlignedLine[] 
     }
   })
 
-  return lines.map((_, lineIndex) => {
+  // Sesgo medido con audio real (2026-12-22): los tiempos DTW de whisper.cpp
+  // caen ~0,4 s tarde respecto al inicio real de cada línea; se adelanta el
+  // cue 350 ms para que la letra entre con la voz, no después.
+  const DTW_BIAS_MS = 350
+  const placed: AlignedLine[] = lines.map((_, lineIndex) => {
     const entry = byLine.get(lineIndex)
     if (!entry || entry.total === 0) return { lineIndex, startMs: null, confidence: 0 }
     const confidence = entry.matched.length / entry.total
@@ -178,8 +184,47 @@ export function alignLyrics(lines: string[], heard: HeardWord[]): AlignedLine[] 
       const perWord = Math.max(120, (last.startMs - first.startMs) / span)
       startMs = Math.max(0, Math.round(first.startMs - first.pos * perWord))
     }
-    return { lineIndex, startMs, confidence }
+    return { lineIndex, startMs: Math.max(0, startMs - DTW_BIAS_MS), confidence }
   })
+
+  // Monotonía estricta: ningún cue puede quedar antes que el anterior
+  // localizado (una repetición mal asignada no debe desordenar la secuencia).
+  let floor = -1
+  for (const line of placed) {
+    if (line.startMs === null) continue
+    if (line.startMs <= floor) {
+      line.startMs = null
+      line.confidence = Math.min(line.confidence, 0.3)
+    } else {
+      floor = line.startMs
+    }
+  }
+
+  // Línea no escuchada entre dos localizadas: se estima su inicio repartiendo
+  // el hueco según las palabras de cada línea (whisper a veces se salta una
+  // línea entera en la mezcla; estimada entre anclas acierta a ~1 s, mucho
+  // mejor que dejarla sin tiempo). Fuera de anclas no se inventa nada.
+  const wordCounts = lines.map((line) => Math.max(1, tokenize(line).length))
+  for (let i = 0; i < placed.length; i++) {
+    if (placed[i].startMs !== null) continue
+    let prevIdx = i - 1
+    while (prevIdx >= 0 && placed[prevIdx].startMs === null) prevIdx--
+    let nextIdx = i + 1
+    while (nextIdx < placed.length && placed[nextIdx].startMs === null) nextIdx++
+    if (prevIdx < 0 || nextIdx >= placed.length) continue
+    const from = placed[prevIdx].startMs as number
+    const to = placed[nextIdx].startMs as number
+    if (to - from < 800) continue
+    let before = 0
+    let total = 0
+    for (let k = prevIdx; k < nextIdx; k++) {
+      total += wordCounts[k]
+      if (k < i) before += wordCounts[k]
+    }
+    placed[i].startMs = Math.round(from + ((to - from) * before) / total)
+    placed[i].estimated = true
+  }
+  return placed
 }
 
 /* ------------------------- Seguir lectura bíblica ------------------------ */

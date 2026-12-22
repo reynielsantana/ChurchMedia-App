@@ -404,7 +404,7 @@ export function registerIpc(): void {
   )
   ipcMain.handle(
     'whisper:transcribe',
-    async (_event, input: { wav?: ArrayBuffer; prompt?: string }) => {
+    async (_event, input: { wav?: ArrayBuffer; prompt?: string; wordTimes?: boolean }) => {
       try {
         if (!input?.wav || input.wav.byteLength === 0) {
           return { ok: false, words: [], error: 'No llegó audio para analizar.' }
@@ -412,7 +412,7 @@ export function registerIpc(): void {
         if (input.wav.byteLength > 200 * 1024 * 1024) {
           return { ok: false, words: [], error: 'El audio es demasiado largo para analizarlo de una vez.' }
         }
-        const words = await transcribeWav(Buffer.from(input.wav), { prompt: input.prompt })
+        const words = await transcribeWav(Buffer.from(input.wav), { prompt: input.prompt, wordTimes: input.wordTimes })
         return { ok: true, words }
       } catch (error) {
         return { ok: false, words: [], error: error instanceof Error ? error.message : 'No se pudo analizar el audio.' }

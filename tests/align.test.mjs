@@ -56,4 +56,16 @@ assert.equal(match, null, 'sin coincidencia clara no avanza')
 match = matchPassage(verses, 'en el principio creo dios los cielos', 0)
 assert.ok(match && match.verseIndex === 0, `se queda en v1: ${JSON.stringify(match)}`)
 
+
+// Línea saltada por whisper entre dos anclas: se estima, no queda sin tiempo.
+const skipped = alignLyrics(
+  ['gloria a dios en las alturas', 'cantamos aleluya al rey', 'tu nombre es santo siempre'],
+  [
+    ...['gloria','a','dios','en','las','alturas'].map((text,i)=>({text,startMs:6000+i*300,endMs:6300+i*300})),
+    ...['tu','nombre','es','santo','siempre'].map((text,i)=>({text,startMs:14000+i*300,endMs:14300+i*300})),
+  ],
+)
+assert.ok(skipped[1].startMs !== null && skipped[1].estimated, 'línea saltada estimada entre anclas')
+assert.ok(skipped[1].startMs > skipped[0].startMs && skipped[1].startMs < skipped[2].startMs, 'estimada en orden')
+
 console.log('align.test.mjs: todas las pruebas pasaron')

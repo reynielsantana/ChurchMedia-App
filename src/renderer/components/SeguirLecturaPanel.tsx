@@ -95,10 +95,21 @@ export function SeguirLecturaPanel({
 
   const flush = async () => {
     if (busyRef.current || bufferedSamples.current < 16000 * 1.5) return
+    // Ventana de ~8 s con solape: se transcribe todo lo acumulado pero se
+    // conservan los últimos ~4 s para la próxima ventana, así ninguna frase
+    // queda partida en dos mitades ininteligibles (con ventanas de 4 s sin
+    // solape la transcripción real salía cortada y no avanzaba).
     const chunks = bufferRef.current
-    bufferRef.current = []
     const total = bufferedSamples.current
-    bufferedSamples.current = 0
+    const keepSamples = Math.min(total, 16000 * 4)
+    const kept: Float32Array[] = []
+    let keptTotal = 0
+    for (let i = chunks.length - 1; i >= 0 && keptTotal < keepSamples; i--) {
+      kept.unshift(chunks[i])
+      keptTotal += chunks[i].length
+    }
+    bufferRef.current = kept
+    bufferedSamples.current = keptTotal
     speechSamples.current = 0
     const samples = new Float32Array(total)
     let offset = 0
@@ -108,7 +119,12 @@ export function SeguirLecturaPanel({
     }
     busyRef.current = true
     try {
-      const result = await window.electronAPI.whisperTranscribe({ wav: encodeWav16k(samples) })
+      const state0 = stateRef.current
+      const prompt = state0.verseTexts
+        .slice(state0.currentVerse - 1, state0.currentVerse + 2)
+        .join(' ')
+        .slice(0, 500)
+      const result = await window.electronAPI.whisperTranscribe({ wav: encodeWav16k(samples), prompt })
       if (stoppedRef.current) return
       if (!result.ok) {
         setError(result.error ?? 'No se pudo analizar el audio.')
@@ -160,8 +176,8 @@ export function SeguirLecturaPanel({
       }
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: deviceId
-          ? { deviceId: { exact: deviceId }, echoCancellation: false, noiseSuppression: false }
-          : { echoCancellation: false, noiseSuppression: false },
+          ? { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          : { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       })
       streamRef.current = stream
       // Tras el permiso ya se ven los nombres reales de las entradas.
@@ -182,10 +198,10 @@ export function SeguirLecturaPanel({
         if (rms > 0.012) speechSamples.current += data.length
         const seconds = bufferedSamples.current / 16000
         const speechSeconds = speechSamples.current / 16000
-        // Ventana corta: transcribe al juntar ~4 s de voz o 7 s de audio.
-        if ((speechSeconds >= 4 && seconds >= 4) || seconds >= 7) void flush()
+        // Transcribe cada ~4 s de voz nueva sobre una ventana de ~8 s.
+        if ((speechSeconds >= 4 && seconds >= 6) || seconds >= 9) void flush()
         // Silencio largo sin voz: descarta para no acumular.
-        if (seconds > 8 && speechSeconds < 0.5) {
+        if (seconds > 12 && speechSeconds < 0.5) {
           bufferRef.current = []
           bufferedSamples.current = 0
           speechSamples.current = 0

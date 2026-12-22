@@ -62,7 +62,7 @@ export interface ElectronApi {
   licenseStatus: () => Promise<LicenseCheck>
   whisperStatus: () => Promise<WhisperStatus>
   whisperEnsure: () => Promise<WhisperStatus>
-  whisperTranscribe: (input: { wav: ArrayBuffer; prompt?: string }) => Promise<TranscribeResult>
+  whisperTranscribe: (input: { wav: ArrayBuffer; prompt?: string; wordTimes?: boolean }) => Promise<TranscribeResult>
   onWhisperProgress: (callback: (progress: WhisperProgress) => void) => () => void
   appVersion: () => Promise<string>
   updateGet: () => Promise<UpdateInfo | null>
