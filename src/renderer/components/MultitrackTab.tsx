@@ -1468,6 +1468,19 @@ export function MultitrackTab({ onSend, active = true }: Props) {
     [dockHeight],
   )
 
+  // Vincula una canción elegida en «Detectar letras» a este proyecto: el
+  // selector lateral solo actúa al crear, así que un proyecto existente puede
+  // no tener songId aunque la canción ya estuviera elegida ahí.
+  const linkSongToProject = (picked: { id: string; title: string; sections: Array<{ label: string; lines: string[] }> }) => {
+    if (!project) return
+    setNewSongId(picked.id)
+    patchProject({
+      songId: picked.id,
+      cues: project.cues.length ? project.cues : flattenSong(project, picked),
+    })
+    setStatus(`Canción vinculada al proyecto: ${picked.title}`)
+  }
+
   const relinkLyrics = () => {
     if (!project || !song) return
     patchProject({ cues: flattenSong(project, song) })
@@ -2982,6 +2995,9 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         open={detectarRunOpen}
         project={project}
         song={song}
+        songs={data.songs}
+        suggestedSongId={newSongId}
+        onLinkSong={linkSongToProject}
         onClose={() => setDetectarRunOpen(false)}
         onApply={(cues) => {
           patchProject({ cues })

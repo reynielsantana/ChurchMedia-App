@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2, Loader2, Sparkles, Undo2, X } from 'lucide-react'
 import { alignLyrics } from '../../shared/align'
 import type { LyricCue, MultitrackProject, Song, WhisperProgress } from '../../shared/types'
+import { uid } from '../../shared/utils'
 import { stemToWav16k } from '../whisperAudio'
 import { Btn, inputClass } from './ui'
 import { useWhisperEngine, WhisperEngineGate } from './WhisperEngineGate'
@@ -9,7 +10,16 @@ import { useWhisperEngine, WhisperEngineGate } from './WhisperEngineGate'
 interface Props {
   open: boolean
   project: MultitrackProject | null
+  /** Canción vinculada al proyecto (project.songId), si existe en la biblioteca. */
   song: Song | null
+  /** Biblioteca completa, para elegir la canción sin salir del diálogo. */
+  songs: Song[]
+  /** Canción elegida en el selector lateral «Nuevo desde canción»: ese selector
+   *  solo actúa al crear el proyecto, así que un proyecto existente puede no
+   *  tener songId aunque el usuario ya haya elegido la canción ahí. */
+  suggestedSongId?: string
+  /** Vincula la canción elegida al proyecto (songId; letra si no tenía cues). */
+  onLinkSong?: (song: Song) => void
   onClose: () => void
   /** Aplica los cues detectados; devuelve función para deshacer. */
   onApply: (cues: LyricCue[]) => void
@@ -22,9 +32,10 @@ type Phase = 'choose' | 'working' | 'confirm' | 'done' | 'error'
  * transcripción contra la letra de la biblioteca y coloca los cues.
  * La primera vez descarga el motor de voz (una sola vez, con progreso).
  */
-export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }: Props) {
+export function DetectLyricsRunDialog({ open, project, song, songs, suggestedSongId, onLinkSong, onClose, onApply }: Props) {
   const [phase, setPhase] = useState<Phase>('choose')
   const [stemId, setStemId] = useState('')
+  const [songId, setSongId] = useState('')
   const [progress, setProgress] = useState<WhisperProgress | null>(null)
   const [step, setStep] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -45,6 +56,8 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
     [stems],
   )
 
+  const chosenSong = songs.find((item) => item.id === songId) ?? song
+
   useEffect(() => {
     if (!open) return
     cancelled.current = false
@@ -54,6 +67,8 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
     setProgress(null)
     setStep('')
     setStemId(defaultStem?.id ?? '')
+    // Reconoce la canción vinculada o la elegida en el selector lateral.
+    setSongId(song?.id ?? (songs.some((item) => item.id === suggestedSongId) ? suggestedSongId! : ''))
     // Solo al abrir.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
@@ -63,7 +78,8 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
   const existingTimes = project?.cues.filter((cue) => cue.startMs >= 0).length ?? 0
 
   const run = async () => {
-    if (!project || !song) return
+    if (!project || !chosenSong) return
+    if (project.songId !== chosenSong.id) onLinkSong?.(chosenSong)
     const stem = stems.find((s) => s.id === stemId) ?? defaultStem
     if (!stem) {
       setError('Carga primero los stems de la secuencia.')
@@ -87,14 +103,24 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
       setProgress(null)
       setStep(`Escuchando la pista «${stem.name}»… Esto puede tardar unos minutos según la computadora.`)
       const wav = await stemToWav16k(stem.url)
-      const prompt = song.sections.flatMap((s) => s.lines).join(' ').slice(0, 500)
+      const prompt = chosenSong.sections.flatMap((s) => s.lines).join(' ').slice(0, 500)
       const transcribed = await window.electronAPI.whisperTranscribe({ wav, prompt })
       if (!transcribed.ok) throw new Error(transcribed.error ?? 'No se pudo analizar el audio.')
       if (cancelled.current) return
       setStep('Colocando las letras en la secuencia…')
-      const lines = project.cues.map((cue) => cue.text)
+      // Sin cues en el proyecto, la letra sale de la canción elegida.
+      const baseCues: LyricCue[] = project.cues.length
+        ? project.cues
+        : chosenSong.sections.flatMap((section) =>
+            section.lines
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((text) => ({ id: uid('cue-'), lineIndex: 0, text, sectionLabel: section.label, startMs: -1 })),
+          ).map((cue, index) => ({ ...cue, lineIndex: index }))
+      previousCues.current = baseCues
+      const lines = baseCues.map((cue) => cue.text)
       const aligned = alignLyrics(lines, transcribed.words)
-      const cues = project.cues.map((cue, index) => {
+      const cues = baseCues.map((cue, index) => {
         const found = aligned[index]
         return found && found.startMs !== null
           ? { ...cue, startMs: found.startMs, endMs: undefined }
@@ -118,12 +144,12 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
   }
 
   runRef.current = () => {
-    if (open && song && stems.length > 0) void run()
+    if (open && chosenSong && stems.length > 0) void run()
   }
 
   const apply = () => {
     if (!project || !pendingCues.current) return
-    previousCues.current = project.cues
+    if (!previousCues.current) previousCues.current = project.cues
     onApply(pendingCues.current)
     setPhase('done')
   }
@@ -149,7 +175,7 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
           <div className="min-w-0 flex-1">
             <div className="text-sm font-bold text-white">Detectar letras</div>
             <div className="truncate text-xs text-slate-400">
-              {song ? `${song.title} · ` : ''}los tiempos se colocan solos, tú los revisas
+              {chosenSong ? `${chosenSong.title} · ` : ''}los tiempos se colocan solos, tú los revisas
             </div>
           </div>
           <Btn className="h-8 px-2" onClick={close} title="Cerrar">
@@ -160,9 +186,30 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
         <div className="flex flex-col gap-3 p-4">
           {phase === 'choose' && (
             <>
-              {!song && (
+              <label className="flex flex-col gap-1 text-xs text-slate-300">
+                Canción de la biblioteca (su letra)
+                <select
+                  className={inputClass}
+                  value={chosenSong?.id ?? ''}
+                  onChange={(event) => {
+                    setSongId(event.target.value)
+                    const picked = songs.find((item) => item.id === event.target.value)
+                    if (picked) onLinkSong?.(picked)
+                  }}
+                >
+                  <option value="">Elige la canción…</option>
+                  {songs.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!chosenSong && (
                 <p className="text-xs leading-relaxed text-amber-300">
-                  Elige primero la canción de la biblioteca para este proyecto: la detección usa su letra.
+                  {songs.length
+                    ? 'Elige la canción de la biblioteca para este proyecto: la detección usa su letra.'
+                    : 'La biblioteca no tiene canciones todavía: agrega primero la canción con su letra.'}
                 </p>
               )}
               {stems.length === 0 && (
@@ -191,7 +238,7 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
                 variant="primary"
                 className="h-9 text-xs"
                 title={engine.state === 'ready' ? undefined : 'Primero descarga el motor de voz'}
-                disabled={!song || stems.length === 0 || engine.state !== 'ready'}
+                disabled={!chosenSong || stems.length === 0 || engine.state !== 'ready'}
                 onClick={() => void run()}
               >
                 <Sparkles size={13} /> Detectar letras
