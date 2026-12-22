@@ -78,6 +78,7 @@ declare global {
       whisperEnsure: () => Promise<WhisperStatus>
       whisperTranscribe: (input: { wav: ArrayBuffer; prompt?: string }) => Promise<TranscribeResult>
       onWhisperProgress: (callback: (progress: WhisperProgress) => void) => () => void
+      appVersion: () => Promise<string>
       updateGet: () => Promise<UpdateInfo | null>
       updateDownload: () => Promise<boolean>
       updateInstall: () => Promise<boolean>

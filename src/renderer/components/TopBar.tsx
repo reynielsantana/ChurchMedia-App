@@ -5,6 +5,7 @@ import type { LiveState, RemoteInfo } from '../../shared/types'
 import { useApp } from '../context/AppContext'
 import { Btn, cx } from './ui'
 import { ToolsModal } from './ToolsModal'
+import { useAppVersion } from '../useAppVersion'
 
 interface Props {
   status: string
@@ -31,6 +32,7 @@ const MENU_LABEL = 'px-3 py-1 text-[11px] font-bold uppercase tracking-wider tex
 
 export function TopBar({ status, onStatus, live, updateLive, activeWorkspace, onWorkspaceChange, onNext }: Props) {
   const { data, setData } = useApp()
+  const appVersion = useAppVersion()
   const [displays, setDisplays] = useState<DisplayInfo[] | null>(null)
   const [globalSearch, setGlobalSearch] = useState('')
   const [displaysOpen, setDisplaysOpen] = useState(false)
@@ -159,6 +161,11 @@ export function TopBar({ status, onStatus, live, updateLive, activeWorkspace, on
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <div className="flex items-center gap-1.5">
           <img src="/logo.jpg" alt="ChurchMedia" className="h-6 w-6 rounded object-cover" />
+          {appVersion && (
+            <span className="shrink-0 text-[11px] font-semibold text-slate-400" title={`ChurchMedia ${appVersion}`}>
+              v{appVersion}
+            </span>
+          )}
           <input
             className="w-24 rounded bg-transparent px-1 py-0.5 text-xs font-bold text-slate-100 outline-none hover:bg-cab-800 focus:bg-cab-800 focus:ring-1 focus:ring-accent-500 sm:w-44"
             value={data.serviceTitle}

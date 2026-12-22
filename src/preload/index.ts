@@ -64,6 +64,7 @@ export interface ElectronApi {
   whisperEnsure: () => Promise<WhisperStatus>
   whisperTranscribe: (input: { wav: ArrayBuffer; prompt?: string }) => Promise<TranscribeResult>
   onWhisperProgress: (callback: (progress: WhisperProgress) => void) => () => void
+  appVersion: () => Promise<string>
   updateGet: () => Promise<UpdateInfo | null>
   updateDownload: () => Promise<boolean>
   updateInstall: () => Promise<boolean>
@@ -140,6 +141,7 @@ const api: ElectronApi = {
     ipcRenderer.on('whisper:progress', listener)
     return () => ipcRenderer.removeListener('whisper:progress', listener)
   },
+  appVersion: () => ipcRenderer.invoke('app:version'),
   updateGet: () => ipcRenderer.invoke('update:get'),
   updateDownload: () => ipcRenderer.invoke('update:download'),
   updateInstall: () => ipcRenderer.invoke('update:install'),

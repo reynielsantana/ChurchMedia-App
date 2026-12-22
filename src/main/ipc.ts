@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { BrowserWindow, dialog, ipcMain, screen, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, screen, shell } from 'electron'
 import type { IpcMainInvokeEvent, OpenDialogOptions, SaveDialogOptions } from 'electron'
 import type { AppData, AsioInfo, Background, BibleModule, LiveState, MultitrackCue, PickedMedia, PresentationImport, ScreenConfig } from '../shared/types'
 import {
@@ -379,6 +379,7 @@ export function registerIpc(): void {
     return remoteInfo(enabled)
   })
 
+  ipcMain.handle('app:version', () => app.getVersion())
   ipcMain.handle('update:get', async () => getPendingUpdate())
   ipcMain.handle('update:download', async () => downloadUpdate())
   ipcMain.handle('update:install', async () => installUpdate())

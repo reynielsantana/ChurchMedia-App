@@ -8,6 +8,7 @@ import { TextOutputPanel } from './TextOutputPanel'
 import { ThemePanel } from './ThemePanel'
 import { TimerControls } from './TimerControls'
 import { Btn, cx } from './ui'
+import { useAppVersion } from '../useAppVersion'
 
 type ToolTab = 'timer' | 'text' | 'appearance' | 'animation' | 'themes'
 
@@ -30,6 +31,7 @@ interface Props {
 export function ToolsModal({ open, onClose, live, updateLive }: Props) {
   const { data, setData } = useApp()
   const [tab, setTab] = useState<ToolTab>('timer')
+  const appVersion = useAppVersion()
 
   useEffect(() => {
     if (!open) return
@@ -96,6 +98,12 @@ export function ToolsModal({ open, onClose, live, updateLive }: Props) {
           {tab === 'animation' && <LyricsAnimationPanel />}
           {tab === 'themes' && <ThemePanel />}
         </div>
+
+        {appVersion && (
+          <footer className="shrink-0 border-t border-cab-700 bg-cab-950 px-4 py-2 text-center text-[11px] text-slate-400">
+            ChurchMedia {appVersion}
+          </footer>
+        )}
       </div>
     </div>
   )
