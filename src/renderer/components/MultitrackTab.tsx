@@ -2411,7 +2411,10 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       className="relative min-w-full cursor-crosshair overflow-hidden"
                       style={{ width: `${zoom * 100}%` }}
                       onPointerDown={(event) => {
-                        if ((event.target as HTMLElement).closest('[data-cue-tick]')) return
+                        // No capturar el puntero sobre botones (p. ej. «Añadir stems»
+                        // del estado vacío): la captura redirige el clic al contenedor
+                        // y el botón nunca lo recibe.
+                        if ((event.target as HTMLElement).closest('button')) return
                         try {
                           event.currentTarget.setPointerCapture(event.pointerId)
                         } catch {
@@ -2504,7 +2507,9 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                         </div>
                       ))}
 
-                      <div className="h-9 border-b border-black/50 bg-[#1a1d21]" />
+                      {/* Sin pistas, el relleno crece para que la tarjeta del estado
+                          vacío quepa completa (antes el botón quedaba cortado). */}
+                      <div className={cx('border-b border-black/50 bg-[#1a1d21]', project.stems.length ? 'h-9' : 'h-44')} />
 
                       {/* Rejilla vertical */}
                       {showGrid && (
@@ -2530,7 +2535,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       <Playhead durationMs={durationMs} />
 
                       {!project.stems.length && (
-                        <div className="absolute inset-x-0 bottom-0 top-6 flex items-center justify-center">
+                        <div className="absolute inset-x-0 bottom-0 top-6 z-[3] flex items-center justify-center p-2">
                           <div className="rounded-lg border border-dashed border-cab-600 bg-cab-900/85 p-4 text-center">
                             <Upload size={20} className="mx-auto mb-1 text-slate-400" />
                             <div className="text-[11px] font-semibold text-slate-300">Añade los stems (WAV, FLAC o MP3)</div>
