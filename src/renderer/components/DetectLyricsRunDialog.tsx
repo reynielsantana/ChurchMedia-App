@@ -4,6 +4,7 @@ import { alignLyrics } from '../../shared/align'
 import type { LyricCue, MultitrackProject, Song, WhisperProgress } from '../../shared/types'
 import { stemToWav16k } from '../whisperAudio'
 import { Btn, inputClass } from './ui'
+import { useWhisperEngine, WhisperEngineGate } from './WhisperEngineGate'
 
 interface Props {
   open: boolean
@@ -31,6 +32,8 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
   const pendingCues = useRef<LyricCue[] | null>(null)
   const previousCues = useRef<LyricCue[] | null>(null)
   const cancelled = useRef(false)
+  const runRef = useRef<() => void>(() => {})
+  const engine = useWhisperEngine(() => runRef.current())
 
   const stems = project?.stems ?? []
   const defaultStem = useMemo(
@@ -114,6 +117,10 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
     }
   }
 
+  runRef.current = () => {
+    if (open && song && stems.length > 0) void run()
+  }
+
   const apply = () => {
     if (!project || !pendingCues.current) return
     previousCues.current = project.cues
@@ -177,13 +184,14 @@ export function DetectLyricsRunDialog({ open, project, song, onClose, onApply }:
                 </select>
               </label>
               <p className="text-xs leading-relaxed text-slate-400">
-                Con la pista de voz sola el resultado es mucho mejor que con la mezcla completa. La primera vez se
-                descarga el motor de voz (unos 475 MB, una sola vez); después trabaja sin internet.
+                Con la pista de voz sola el resultado es mucho mejor que con la mezcla completa.
               </p>
+              <WhisperEngineGate engine={engine} continueHint="y la detección empezará sola." />
               <Btn
                 variant="primary"
                 className="h-9 text-xs"
-                disabled={!song || stems.length === 0}
+                title={engine.state === 'ready' ? undefined : 'Primero descarga el motor de voz'}
+                disabled={!song || stems.length === 0 || engine.state !== 'ready'}
                 onClick={() => void run()}
               >
                 <Sparkles size={13} /> Detectar letras

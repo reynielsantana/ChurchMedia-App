@@ -80,6 +80,19 @@ function findExe(dir: string, exeName: string): string | null {
   return null
 }
 
+let ensuring: Promise<WhisperStatus> | null = null
+const progressListeners = new Set<(progress: WhisperProgress) => void>()
+
+function broadcastProgress(progress: WhisperProgress): void {
+  for (const listener of progressListeners) {
+    try {
+      listener(progress)
+    } catch {
+      // Un oyente roto no detiene la descarga.
+    }
+  }
+}
+
 export function whisperStatus(): WhisperStatus {
   const asset = binaryAsset()
   if (!asset) {
@@ -100,6 +113,7 @@ export function whisperStatus(): WhisperStatus {
   return {
     ready: false,
     supported: true,
+    downloading: ensuring !== null,
     message: 'Falta descargar el motor de voz (una sola vez, unos 475 MB).',
   }
 }
@@ -155,10 +169,13 @@ async function download(
   fs.renameSync(part, dest)
 }
 
-let ensuring: Promise<WhisperStatus> | null = null
-
 export function ensureWhisper(onProgress: (progress: WhisperProgress) => void): Promise<WhisperStatus> {
-  if (ensuring) return ensuring
+  // Todos los oyentes reciben el progreso, también si la descarga ya iba
+  // en curso pedida desde la otra función inteligente.
+  progressListeners.add(onProgress)
+  if (ensuring) {
+    return ensuring.finally(() => progressListeners.delete(onProgress))
+  }
   ensuring = (async (): Promise<WhisperStatus> => {
     const asset = binaryAsset()
     const status = whisperStatus()
@@ -172,12 +189,12 @@ export function ensureWhisper(onProgress: (progress: WhisperProgress) => void): 
       if (!findExe(binDir, asset.exe)) {
         const archive = path.join(dir, asset.file)
         if (!fs.existsSync(archive) || fs.statSync(archive).size !== asset.size) {
-          onProgress({ phase: 'binary', percent: 0, message: 'Descargando el motor de voz…' })
+          broadcastProgress({ phase: 'binary', percent: 0, message: 'Descargando el motor de voz…' })
           await download(asset.url, archive, asset.size, (percent) =>
-            onProgress({ phase: 'binary', percent, message: 'Descargando el motor de voz…' }),
+            broadcastProgress({ phase: 'binary', percent, message: 'Descargando el motor de voz…' }),
           )
         }
-        onProgress({ phase: 'verify', percent: 0, message: 'Verificando la descarga…' })
+        broadcastProgress({ phase: 'verify', percent: 0, message: 'Verificando la descarga…' })
         const digest = await sha256File(archive)
         if (digest !== asset.sha256) {
           fs.rmSync(archive, { force: true })
@@ -199,32 +216,33 @@ export function ensureWhisper(onProgress: (progress: WhisperProgress) => void): 
       // Modelo
       const modelPath = path.join(dir, MODEL.file)
       if (!fs.existsSync(modelPath) || fs.statSync(modelPath).size !== MODEL.size) {
-        onProgress({ phase: 'model', percent: 0, message: 'Descargando el modelo de voz en español (unos 475 MB, una sola vez)…' })
+        broadcastProgress({ phase: 'model', percent: 0, message: 'Descargando el modelo de voz en español (unos 475 MB, una sola vez)…' })
         await download(MODEL.url, modelPath, MODEL.size, (percent) =>
-          onProgress({
+          broadcastProgress({
             phase: 'model',
             percent,
             message: 'Descargando el modelo de voz en español (unos 475 MB, una sola vez)…',
           }),
         )
       }
-      onProgress({ phase: 'verify', percent: 0.5, message: 'Verificando el modelo…' })
+      broadcastProgress({ phase: 'verify', percent: 0.5, message: 'Verificando el modelo…' })
       const modelDigest = await sha256File(modelPath)
       if (modelDigest !== MODEL.sha256) {
         fs.rmSync(modelPath, { force: true })
         throw new Error('El modelo descargado no pasó la verificación. Inténtalo de nuevo.')
       }
-      onProgress({ phase: 'done', percent: 1, message: 'Motor de voz listo.' })
+      broadcastProgress({ phase: 'done', percent: 1, message: 'Motor de voz listo.' })
       return whisperStatus()
     } catch (error) {
       logError('whisper:ensure', error)
       const message =
         error instanceof Error ? error.message : 'No se pudo descargar el motor de voz. Revisa tu conexión.'
-      onProgress({ phase: 'error', percent: 0, message })
+      broadcastProgress({ phase: 'error', percent: 0, message })
       return { ready: false, supported: true, message }
     }
   })().finally(() => {
     ensuring = null
+    progressListeners.delete(onProgress)
   })
   return ensuring
 }

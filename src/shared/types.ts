@@ -628,6 +628,8 @@ export interface WhisperStatus {
   ready: boolean
   /** La plataforma tiene binario oficial disponible para descargar. */
   supported: boolean
+  /** Hay una descarga del motor en curso ahora mismo. */
+  downloading?: boolean
   /** Mensaje claro cuando no está listo o no hay soporte. */
   message?: string
 }

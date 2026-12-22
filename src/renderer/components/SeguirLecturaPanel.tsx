@@ -3,6 +3,7 @@ import { Ear, Loader2, Mic, Square, X } from 'lucide-react'
 import { matchPassage } from '../../shared/align'
 import { encodeWav16k } from '../whisperAudio'
 import { Btn, inputClass } from './ui'
+import { useWhisperEngine, WhisperEngineGate } from './WhisperEngineGate'
 
 interface Props {
   /** Textos de los versículos del capítulo abierto, en orden. */
@@ -54,6 +55,8 @@ export function SeguirLecturaPanel({
   const stateRef = useRef({ verseTexts, currentVerse, onGoToVerse, onNextChapter, pausedUntil })
   stateRef.current = { verseTexts, currentVerse, onGoToVerse, onNextChapter, pausedUntil }
   const lastChapterHits = useRef(0)
+  const startRef = useRef<() => void>(() => {})
+  const engine = useWhisperEngine(() => startRef.current())
 
   // Movimiento manual del operador: pausa el seguimiento unos segundos.
   const firstNonce = useRef(manualNonce)
@@ -209,6 +212,10 @@ export function SeguirLecturaPanel({
     }
   }
 
+  startRef.current = () => {
+    if (!listening) void start()
+  }
+
   const paused = Date.now() < pausedUntil
 
   return (
@@ -249,9 +256,9 @@ export function SeguirLecturaPanel({
             <Btn
               variant="primary"
               className="h-8 text-xs"
-              disabled={preparing}
+              disabled={preparing || engine.state !== 'ready'}
               onClick={() => void start()}
-              title="Empezar a escuchar la lectura"
+              title={engine.state === 'ready' ? 'Empezar a escuchar la lectura' : 'Primero descarga el motor de voz'}
             >
               {preparing ? <Loader2 size={12} className="animate-spin" /> : <Mic size={12} />}
               {preparing ? 'Preparando…' : 'Escuchar'}
@@ -281,6 +288,7 @@ export function SeguirLecturaPanel({
           <span className="min-w-0 flex-1 truncate italic">{heard ? `“${heard}”` : 'Esperando la lectura…'}</span>
         </div>
       )}
+      <WhisperEngineGate engine={engine} continueHint="y la escucha empezará sola." />
       {error && <p className="text-[11px] leading-relaxed text-red-300">{error}</p>}
       <p className="text-[11px] leading-relaxed text-slate-500">
         Funciona mejor con audio limpio de la consola de sonido que con el micrófono de la laptop. Si duda, no avanza:
