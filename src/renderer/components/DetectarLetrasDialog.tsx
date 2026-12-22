@@ -12,7 +12,7 @@ interface Props {
 }
 
 /**
- * Activación de «Detectar letras»: la función se habilita con una ofrenda de
+ * Activación de las funciones inteligentes («Detectar letras» y «Seguir lectura»): se habilitan con una ofrenda de
  * apoyo mínima de US$25 por PayPal. Al donar, el código de activación llega
  * por correo; aquí se pega y se verifica sin internet (firma Ed25519 en el
  * proceso principal, ver src/main/license.ts).
@@ -52,8 +52,8 @@ export function DetectarLetrasDialog({ open, onClose, onActivated }: Props) {
         <header className="flex shrink-0 items-center gap-2 border-b border-cab-700 bg-cab-950 px-4 py-3">
           <Sparkles size={16} className="text-accent-400" />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-bold text-white">Detectar letras automáticamente</div>
-            <div className="truncate text-xs text-slate-400">Coloca los tiempos de la letra sin marcarlos a mano</div>
+            <div className="text-sm font-bold text-white">Funciones inteligentes</div>
+            <div className="truncate text-xs text-slate-400">Detectar letras en secuencias y Seguir lectura bíblica por voz</div>
           </div>
           <Btn className="h-8 px-2" onClick={onClose} title="Cerrar">
             <X size={14} />
@@ -63,8 +63,7 @@ export function DetectarLetrasDialog({ open, onClose, onActivated }: Props) {
         {done ? (
           <div className="flex flex-col gap-3 p-4">
             <p className="text-xs leading-relaxed text-slate-200">
-              ¡Gracias por tu ofrenda de apoyo! <strong className="text-white">Detectar letras</strong> quedó activada
-              en esta computadora.
+              ¡Gracias por tu ofrenda de apoyo! Las <strong className="text-white">funciones inteligentes</strong> (Detectar letras y Seguir lectura) quedaron activadas en esta computadora.
             </p>
             <Btn variant="primary" className="h-9 text-xs" onClick={onClose}>
               Listo
@@ -73,7 +72,7 @@ export function DetectarLetrasDialog({ open, onClose, onActivated }: Props) {
         ) : (
           <div className="flex flex-col gap-3 p-4">
             <p className="text-xs leading-relaxed text-slate-200">
-              ChurchMedia es gratuito. Esta función se habilita con una{' '}
+              ChurchMedia es gratuito. Las funciones inteligentes —<strong className="text-white">Detectar letras</strong> en las secuencias y <strong className="text-white">Seguir lectura</strong> bíblica por voz— se habilitan con una{' '}
               <strong className="text-white">ofrenda de apoyo mínima de US$25</strong> por PayPal, que ayuda a que el
               programa siga llegando gratis a las iglesias.
             </p>
@@ -86,7 +85,7 @@ export function DetectarLetrasDialog({ open, onClose, onActivated }: Props) {
             </Btn>
             <p className="text-xs leading-relaxed text-slate-400">
               Al completar tu ofrenda, te enviaremos el código de activación al correo de tu cuenta de PayPal. Pégalo
-              aquí para habilitar la función:
+              aquí para habilitar las funciones:
             </p>
             <textarea
               className={`${inputClass} min-h-[72px] resize-none font-mono`}

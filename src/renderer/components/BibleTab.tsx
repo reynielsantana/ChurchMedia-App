@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, ChevronDown, Heart, ListPlus, Play, Search, Upload, X } from 'lucide-react'
+import { BookOpen, ChevronDown, Ear, Heart, ListPlus, Lock, Play, Search, Upload, X } from 'lucide-react'
 import { BIBLE_BOOKS, CHAPTER_VERSE_OVERRIDES } from '../../shared/seed'
 import { buildPassageSlides, searchVerses } from '../../shared/slides'
 import type { BibleCategory, ContentTheme, OverlayStyle, Slide } from '../../shared/types'
 import { useApp } from '../context/AppContext'
 import { Btn, Field, cx, inputClass } from './ui'
+import { DetectarLetrasDialog } from './DetectarLetrasDialog'
 
 interface Props {
   onSend: (slide: Slide) => void
@@ -55,6 +56,46 @@ export function BibleTab({ onSend, onAdd }: Props) {
   const [results, setResults] = useState<Array<{ key: string; text: string }>>([])
   const [searched, setSearched] = useState(false)
   const [bgId, setBgId] = useState('')
+
+  // «Seguir lectura»: función inteligente con la misma licencia que
+  // «Detectar letras» (settings.licenseDetectarLetras).
+  const [seguirLecturaActive, setSeguirLecturaActive] = useState(false)
+  const [seguirLecturaOpen, setSeguirLecturaOpen] = useState(false)
+  const [seguirLecturaNotice, setSeguirLecturaNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    window.electronAPI
+      .licenseStatus()
+      .then((result) => {
+        if (!cancelled) setSeguirLecturaActive(result.ok)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const onSeguirLectura = () => {
+    if (!seguirLecturaActive) {
+      setSeguirLecturaOpen(true)
+      return
+    }
+    // TODO(motor-seguir-lectura): aquí entra el seguimiento por voz de la
+    // lectura bíblica (Whisper local + alineación contra el pasaje en
+    // pantalla). La activación ya está resuelta; falta implementar el motor.
+    setSeguirLecturaNotice(
+      'Seguir lectura: activada. El seguimiento por voz de la lectura llega en una próxima actualización.',
+    )
+  }
+
+  const onSeguirLecturaActivated = (code: string) => {
+    setSeguirLecturaActive(true)
+    setData((current) => ({
+      ...current,
+      settings: { ...current.settings, licenseDetectarLetras: code },
+    }))
+  }
 
   // Al terminar de cargar el perfil guardado, retoma exactamente la última lectura.
   const restored = useRef(false)
@@ -290,6 +331,23 @@ export function BibleTab({ onSend, onAdd }: Props) {
               <Btn className="h-8 text-[11px]" onClick={() => void importFullBible()} title="Importar una traducción completa en JSON">
                 <Upload size={12} /> <span className="hidden min-[1400px]:inline">Importar</span>
               </Btn>
+              <Btn
+                className="h-8 text-xs"
+                onClick={onSeguirLectura}
+                title={
+                  seguirLecturaActive
+                    ? 'Seguir la lectura bíblica por voz y avanzar los versículos automáticamente'
+                    : 'Función de apoyo: se habilita con una ofrenda mínima de US$25'
+                }
+              >
+                {seguirLecturaActive ? <Ear size={12} /> : <Lock size={12} />}
+                Seguir lectura
+                {!seguirLecturaActive && (
+                  <span className="rounded bg-accent-500/15 px-1.5 py-0.5 text-[11px] font-bold text-accent-300">
+                    Apoyo US$25
+                  </span>
+                )}
+              </Btn>
             </div>
           </div>
 
@@ -314,6 +372,16 @@ export function BibleTab({ onSend, onAdd }: Props) {
             )}
           </div>
         </header>
+
+        {seguirLecturaNotice && (
+          <div className="flex shrink-0 items-center gap-2 border-b border-cab-700 bg-cab-900 px-3 py-2 text-xs text-slate-200">
+            <Ear size={13} className="shrink-0 text-accent-400" />
+            <span className="min-w-0 flex-1">{seguirLecturaNotice}</span>
+            <Btn className="h-7 px-2" onClick={() => setSeguirLecturaNotice(null)} title="Cerrar aviso">
+              <X size={12} />
+            </Btn>
+          </div>
+        )}
 
         <div className="min-h-0 flex-1 overflow-auto px-4 py-3">
           <div className="mx-auto max-w-4xl">
@@ -577,6 +645,11 @@ export function BibleTab({ onSend, onAdd }: Props) {
           </div>
         </div>
       </aside>
+      <DetectarLetrasDialog
+        open={seguirLecturaOpen}
+        onClose={() => setSeguirLecturaOpen(false)}
+        onActivated={onSeguirLecturaActivated}
+      />
     </div>
   )
 }
