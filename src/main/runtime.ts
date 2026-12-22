@@ -6,7 +6,7 @@ import { DEFAULT_APP_DATA } from '../shared/seed'
 import { DEFAULT_TIMER } from '../shared/timer'
 import { DEFAULT_TEXT_TEMPLATE, formatSlideText } from '../shared/utils'
 import { resolveThemes, themeBackgroundId } from '../shared/themes'
-import type { AppData, Background, LiveState, ScreenConfig, Slide, TimerEndAction } from '../shared/types'
+import type { AppData, Background, DataRecoveryInfo, LiveState, ScreenConfig, Slide, TimerEndAction } from '../shared/types'
 
 let appStore: Store<AppData> | null = null
 let screensStore: Store<ScreenConfig[]> | null = null
@@ -67,6 +67,11 @@ export function initRuntime(isDev: boolean): void {
 export function getStore(): Store<AppData> {
   if (!appStore) throw new Error('Store no inicializado')
   return appStore
+}
+
+/** Si al arrancar hubo que restaurar datos o preservar un archivo dañado. */
+export function getDataRecovery(): DataRecoveryInfo | null {
+  return appStore?.recovery ?? null
 }
 
 export function getScreens(): ScreenConfig[] {

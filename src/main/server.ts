@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import http from 'node:http'
 import type { Server, ServerResponse } from 'node:http'
 import fs from 'node:fs'
@@ -49,6 +50,106 @@ let serverError: string | null = null
 let activeServer: Server | null = null
 const sseClients = new Set<ServerResponse>()
 
+/** Límites de cuerpo: JSON holgado para diapositivas con imagen incrustada; medios en streaming a disco. */
+const MAX_JSON_BYTES = 8 * 1024 * 1024
+const MAX_MEDIA_BYTES = 500 * 1024 * 1024
+const JSON_BODY_TIMEOUT_MS = 30 * 1000
+
+/**
+ * PIN del control remoto. Vive en settings.remotePin; si está vacío se genera
+ * uno de 6 dígitos y se guarda. Se cachea en memoria para que un guardado de
+ * la cabina con datos anteriores no lo cambie a mitad de servicio. El QR lo
+ * lleva en la URL, así el flujo legítimo no pide teclear nada.
+ */
+let cachedPin: string | null = null
+
+export function remotePin(): string {
+  const stored = getStore().get()?.settings.remotePin?.trim()
+  if (stored) {
+    cachedPin = stored
+    return stored
+  }
+  if (cachedPin) return cachedPin
+  cachedPin = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0')
+  const data = getStore().get()
+  if (data) {
+    data.settings.remotePin = cachedPin
+    try {
+      getStore().set(data)
+    } catch {
+      // Si no se puede persistir, el PIN de memoria vale para esta sesión.
+    }
+  }
+  return cachedPin
+}
+
+function pinMatches(provided: string | string[] | undefined): boolean {
+  const value = Array.isArray(provided) ? provided[0] : provided
+  if (!value) return false
+  const expected = Buffer.from(remotePin())
+  const given = Buffer.from(value.trim())
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected)
+}
+
+/** Autoriza un endpoint que cambia estado: PIN del control remoto (cabecera o ?pin=). */
+function isAuthorized(req: http.IncomingMessage, url: URL): boolean {
+  return pinMatches(req.headers['x-remote-pin']) || pinMatches(url.searchParams.get('pin') ?? undefined)
+}
+
+function rejectUnauthorized(res: ServerResponse): void {
+  sendJson(res, 401, { ok: false, error: 'PIN requerido o inválido' })
+}
+
+/**
+ * Lee un cuerpo JSON con límite de tamaño y tiempo. Responde 413/400 y
+ * devuelve null si no es válido; nunca acumula sin tope en memoria.
+ */
+function readJsonBody(req: http.IncomingMessage, res: ServerResponse): Promise<unknown> {
+  return new Promise((resolve) => {
+    const chunks: Buffer[] = []
+    let size = 0
+    let settled = false
+    const finish = (value: unknown) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(value)
+    }
+    const timer = setTimeout(() => {
+      sendJson(res, 408, { ok: false, error: 'tiempo de espera agotado' })
+      req.destroy()
+      finish(null)
+    }, JSON_BODY_TIMEOUT_MS)
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length
+      if (size > MAX_JSON_BYTES) {
+        sendJson(res, 413, { ok: false, error: 'cuerpo demasiado grande' })
+        req.destroy()
+        finish(null)
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on('end', () => {
+      try {
+        finish(JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown)
+      } catch {
+        sendJson(res, 400, { ok: false, error: 'JSON inválido' })
+        finish(null)
+      }
+    })
+    req.on('error', () => finish(null))
+  })
+}
+
+function safeDecode(value: string): string | null {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return null
+  }
+}
+
 /** Direcciones IPv4 locales aptas para el control remoto (excluye loopback y APIPA). */
 export function localIpAddresses(): string[] {
   const found = new Set<string>()
@@ -75,12 +176,14 @@ export function remoteInfo(enabled: boolean): RemoteInfo {
   const ips = localIpAddresses()
   const running = isServerRunning()
   const port = running ? activePort : serverPort
+  const pin = remotePin()
   return {
     enabled,
     running,
     port,
     ips,
-    url: enabled && running && ips[0] ? `http://${ips[0]}:${port}/?window=control` : null,
+    pin,
+    url: enabled && running && ips[0] ? `http://${ips[0]}:${port}/?window=control&pin=${pin}` : null,
     error: serverError,
   }
 }
@@ -96,7 +199,13 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
 }
 
 function serveStatic(req: http.IncomingMessage, res: ServerResponse, pathname: string): boolean {
-  let relative = decodeURIComponent(pathname).replace(/^\/+/, '')
+  const decoded = safeDecode(pathname)
+  if (decoded === null) {
+    res.writeHead(400)
+    res.end('Bad request')
+    return true
+  }
+  const relative = decoded.replace(/^\/+/, '')
   const safe = path.normalize(relative).replace(/^([/\\])+/, '')
   const filePath = path.join(DIST_DIR, safe)
   if (!filePath.startsWith(DIST_DIR)) {
@@ -123,7 +232,13 @@ function serveStatic(req: http.IncomingMessage, res: ServerResponse, pathname: s
 }
 
 function serveMedia(res: ServerResponse, name: string): boolean {
-  const safe = path.basename(decodeURIComponent(name))
+  const decoded = safeDecode(name)
+  if (decoded === null) {
+    res.writeHead(400)
+    res.end('Invalid media name')
+    return true
+  }
+  const safe = path.basename(decoded)
   if (!safe || safe === '.' || safe === '..') {
     res.writeHead(400)
     res.end('Invalid media name')
@@ -142,22 +257,39 @@ function serveMedia(res: ServerResponse, name: string): boolean {
 }
 
 function uploadMedia(req: http.IncomingMessage, res: ServerResponse, url: URL): void {
-  const original = path.basename(decodeURIComponent(url.searchParams.get('name') ?? 'media.bin'))
+  const original = path.basename(safeDecode(url.searchParams.get('name') ?? 'media.bin') ?? 'media.bin')
   const ext = path.extname(original).toLowerCase() || '.bin'
   const id = `${uid('web-')}${ext}`
-  const chunks: Buffer[] = []
-  req.on('data', (chunk: Buffer | string) => {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
-  })
-  req.on('end', () => {
-    try {
-      ensureMediaDir()
-      fs.writeFileSync(path.join(mediaDir, id), Buffer.concat(chunks))
-      sendJson(res, 200, { ok: true, name: original, url: mediaUrl(id) })
-    } catch {
-      sendJson(res, 500, { ok: false, error: 'No se pudo guardar el archivo' })
+  ensureMediaDir()
+  const target = path.join(mediaDir, id)
+  const out = fs.createWriteStream(target)
+  let size = 0
+  let rejected = false
+  const fail = (status: number, error: string) => {
+    if (rejected) return
+    rejected = true
+    out.destroy()
+    fs.unlink(target, () => undefined)
+    sendJson(res, status, { ok: false, error })
+    req.destroy()
+  }
+  req.on('data', (chunk: Buffer) => {
+    size += chunk.length
+    if (size > MAX_MEDIA_BYTES) {
+      fail(413, 'archivo demasiado grande')
+      return
+    }
+    if (!out.write(chunk)) {
+      req.pause()
+      out.once('drain', () => req.resume())
     }
   })
+  req.on('end', () => {
+    if (rejected) return
+    out.end(() => sendJson(res, 200, { ok: true, name: original, url: mediaUrl(id) }))
+  })
+  req.on('error', () => fail(400, 'subida interrumpida'))
+  out.on('error', () => fail(500, 'No se pudo guardar el archivo'))
 }
 
 function cueToSlide(cue: MultitrackCue, data: AppData | null): Slide {
@@ -224,21 +356,18 @@ export function startServer(port: number = serverPort): Promise<Server> {
     }
 
     if (req.method === 'POST' && pathname === '/live') {
-      let raw = ''
-      req.on('data', (chunk) => { raw += chunk.toString('utf8') })
-      req.on('end', () => {
-        try {
-          const patch = JSON.parse(raw) as Partial<LiveState>
-          if (patch && typeof patch === 'object') {
-            setLive(patch)
-            sendJson(res, 200, { ok: true, revision: getLive().revision })
-          } else {
-            sendJson(res, 400, { ok: false, error: 'cuerpo inválido' })
-          }
-        } catch {
-          sendJson(res, 400, { ok: false, error: 'JSON inválido' })
-        }
-      })
+      if (!isAuthorized(req, url)) {
+        rejectUnauthorized(res)
+        return
+      }
+      const patch = (await readJsonBody(req, res)) as Partial<LiveState> | null
+      if (patch === null) return
+      if (typeof patch === 'object' && !Array.isArray(patch)) {
+        setLive(patch)
+        sendJson(res, 200, { ok: true, revision: getLive().revision })
+      } else {
+        sendJson(res, 400, { ok: false, error: 'cuerpo inválido' })
+      }
       return
     }
 
@@ -246,7 +375,7 @@ export function startServer(port: number = serverPort): Promise<Server> {
       res.writeHead(204, {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, X-Multitrack-Token, Accept',
+        'Access-Control-Allow-Headers': 'Content-Type, X-Multitrack-Token, X-Remote-Pin, Accept',
         'Access-Control-Max-Age': '86400',
       })
       res.end()
@@ -267,39 +396,35 @@ export function startServer(port: number = serverPort): Promise<Server> {
     }
 
     if (req.method === 'POST' && pathname === '/multitrack/cue') {
-      let raw = ''
-      req.on('data', (chunk) => { raw += chunk.toString('utf8') })
-      req.on('end', () => {
-        try {
-          const cue = JSON.parse(raw) as MultitrackCue
-          const data = getStore().get()
-          const settings = data?.settings
-          if (!cue || typeof cue.text !== 'string' || !cue.text.trim()) {
-            sendJson(res, 400, { ok: false, error: 'cue inválido' })
-            return
-          }
-          if (settings?.multitrackReceive === false) {
-            sendJson(res, 403, { ok: false, error: 'multitrack remoto desactivado' })
-            return
-          }
-          const token = settings?.multitrackToken ?? ''
-          const provided = req.headers['x-multitrack-token']
-          const providedToken = Array.isArray(provided) ? provided[0] : provided
-          if (token && providedToken !== token) {
-            sendJson(res, 401, { ok: false, error: 'token inválido' })
-            return
-          }
-          const slide = cueToSlide(cue, data)
-          setLive({ slide })
-          if (slide.backgroundId) {
-            const background = data?.backgrounds?.find((item) => item.id === slide.backgroundId) ?? null
-            setLive({ slide, background })
-          }
-          sendJson(res, 200, { ok: true, revision: getLive().revision, slideId: slide.id })
-        } catch {
-          sendJson(res, 400, { ok: false, error: 'JSON inválido' })
-        }
-      })
+      const cue = (await readJsonBody(req, res)) as MultitrackCue | null
+      if (cue === null) return
+      const data = getStore().get()
+      const settings = data?.settings
+      if (typeof cue !== 'object' || typeof cue.text !== 'string' || !cue.text.trim()) {
+        sendJson(res, 400, { ok: false, error: 'cue inválido' })
+        return
+      }
+      if (settings?.multitrackReceive === false) {
+        sendJson(res, 403, { ok: false, error: 'multitrack remoto desactivado' })
+        return
+      }
+      // Autoriza el token de multitrack configurado o el PIN del control
+      // remoto (el operador puede teclear el PIN como token en el escenario).
+      const token = settings?.multitrackToken ?? ''
+      const provided = req.headers['x-multitrack-token']
+      const providedToken = (Array.isArray(provided) ? provided[0] : provided)?.trim() ?? ''
+      const tokenOk = Boolean(token) && providedToken === token
+      if (!tokenOk && !pinMatches(providedToken) && !isAuthorized(req, url)) {
+        rejectUnauthorized(res)
+        return
+      }
+      const slide = cueToSlide(cue, data)
+      setLive({ slide })
+      if (slide.backgroundId) {
+        const background = data?.backgrounds?.find((item) => item.id === slide.backgroundId) ?? null
+        setLive({ slide, background })
+      }
+      sendJson(res, 200, { ok: true, revision: getLive().revision, slideId: slide.id })
       return
     }
 
@@ -309,6 +434,10 @@ export function startServer(port: number = serverPort): Promise<Server> {
     }
 
     if (req.method === 'POST' && pathname === '/media') {
+      if (!isAuthorized(req, url)) {
+        rejectUnauthorized(res)
+        return
+      }
       uploadMedia(req, res, url)
       return
     }
@@ -354,7 +483,7 @@ export function startServer(port: number = serverPort): Promise<Server> {
     }
 
     if (req.method === 'GET' && pathname.startsWith('/bible/')) {
-      const id = decodeURIComponent(pathname.slice('/bible/'.length))
+      const id = safeDecode(pathname.slice('/bible/'.length)) ?? ''
       const bible = loadBundledBibleById(id)
       if (!bible) {
         sendJson(res, 404, { ok: false, error: 'traducción no encontrada' })
@@ -387,6 +516,10 @@ export function startServer(port: number = serverPort): Promise<Server> {
     res.writeHead(405)
     res.end()
   })
+
+  server.headersTimeout = 30 * 1000
+  server.requestTimeout = 10 * 60 * 1000
+  server.keepAliveTimeout = 5 * 1000
 
   return new Promise<Server>((resolve, reject) => {
     server.listen(port, '0.0.0.0', () => {

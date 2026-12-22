@@ -375,6 +375,10 @@ export function TopBar({ status, onStatus, live, updateLive, activeWorkspace, on
                     <Smartphone size={13} /> Escanea desde tu celular
                   </div>
                   <div className="mt-1 text-[11px] text-slate-400">El celular debe estar en la misma Wi‑Fi.</div>
+                  <div className="mt-1 text-[12px] text-slate-300">
+                    PIN de control: <span className="font-bold tracking-widest text-slate-100">{remoteInfo.pin}</span>
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-slate-400">El QR ya lo incluye; solo se teclea si escribes la dirección a mano.</div>
                 </div>
                 <div className="flex gap-2">
                   <input

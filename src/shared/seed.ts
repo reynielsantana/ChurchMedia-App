@@ -359,6 +359,7 @@ export const DEFAULT_APP_DATA: AppData = {
     bibleLast: { translationId: 'rvr1960', bookId: 'genesis', chapter: 1, verse: 1 },
     transparentOutput: false,
     remoteEnabled: true,
+    remotePin: '',
     idleLogoEnabled: true,
     multitrackReceive: true,
     multitrackToken: '',

@@ -13,6 +13,7 @@ import { TitlesTab } from './components/TitlesTab'
 import { ScreensTab } from './components/ScreensTab'
 import { TopBar } from './components/TopBar'
 import { UpdateBanner } from './components/UpdateBanner'
+import { DataRecoveryBanner } from './components/DataRecoveryBanner'
 import { Btn } from './components/ui'
 import { TransportBar } from './components/TransportBar'
 import type { ServiceItem, Slide } from '../shared/types'
@@ -257,6 +258,7 @@ export function ControlApp() {
         onWorkspaceChange={setConsoleWs}
         onNext={next}
       />
+      <DataRecoveryBanner />
       <UpdateBanner />
 
       <div className="flex min-h-0 min-w-0 flex-1">

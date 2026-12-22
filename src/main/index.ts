@@ -6,10 +6,28 @@ import { ensureMediaDir, mediaDir } from './media'
 import { registerIpc } from './ipc'
 import { checkForUpdate } from './updates'
 import { startServer, stopServer } from './server'
-import { getStore, initRuntime } from './runtime'
+import { getControlWindow, getStore, initRuntime } from './runtime'
+import { initLog, installProcessErrorHandlers, logError } from './log'
 import { createSplashWindow, destroyOutputWindow, destroyScreenWindows, initWindows, notifyScreensChanged, refreshScreens } from './windows'
 
 const isDev = process.env.CPS_DEV === '1'
+
+// Instancia única: abrir ChurchMedia dos veces crearía dos salidas y dos
+// procesos escribiendo los mismos datos. La segunda instancia enfoca la
+// cabina existente y se cierra.
+const gotSingleInstanceLock = app.requestSingleInstanceLock()
+if (!gotSingleInstanceLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    const control = getControlWindow()
+    if (control && !control.isDestroyed()) {
+      if (control.isMinimized()) control.restore()
+      control.show()
+      control.focus()
+    }
+  })
+}
 
 // Los vídeos y audios añadidos al servicio deben reproducirse al proyectarlos.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
@@ -30,6 +48,9 @@ protocol.registerSchemesAsPrivileged([
 ])
 
 app.whenReady().then(() => {
+  if (!gotSingleInstanceLock) return
+  initLog(app.getPath('userData'))
+  installProcessErrorHandlers()
   ensureMediaDir()
 
   // La barra nativa de menús (File/Edit/View…) se sustituye por el menú con
@@ -75,7 +96,7 @@ app.whenReady().then(() => {
   if (getStore().get()?.settings.remoteEnabled !== false) {
     startServer().catch((error) => {
       // El servidor web es opcional para el funcionamiento local de la app.
-      console.error('[CPS] No se pudo iniciar el servidor web:', String(error))
+      logError('server:inicio', error)
     })
   }
 

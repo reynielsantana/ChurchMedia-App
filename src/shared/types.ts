@@ -455,6 +455,8 @@ export interface Settings {
   lyricsStaggerMs: number
   transparentOutput: boolean
   remoteEnabled: boolean
+  /** PIN del control remoto web. Vacío = se genera uno al arrancar el servidor. */
+  remotePin: string
   idleLogoEnabled: boolean
   /** Aceptar la sincronización de letras enviada por un multitrack en red. */
   multitrackReceive: boolean
@@ -476,7 +478,18 @@ export interface RemoteInfo {
   port: number
   ips: string[]
   url: string | null
+  /** PIN que exige el servidor para controlar; viaja dentro de la URL del QR. */
+  pin: string
   error?: string | null
+}
+
+/** Qué pasó con el archivo de datos al arrancar, si hubo que recuperarlo. */
+export interface DataRecoveryInfo {
+  kind: 'restored' | 'corrupt'
+  /** Nombre del respaldo restaurado (solo en kind 'restored'). */
+  backupName?: string
+  /** Nombre donde se conservó el archivo dañado (solo en kind 'corrupt'). */
+  preservedName?: string
 }
 
 /** Presencia del driver ASIO4ALL en el equipo (solo informativa). */

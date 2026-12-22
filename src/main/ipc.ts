@@ -6,6 +6,7 @@ import type { AppData, AsioInfo, Background, BibleModule, LiveState, MultitrackC
 import {
   broadcastLive,
   getControlWindow,
+  getDataRecovery,
   getLive,
   getOutputWindow,
   getScreenLive,
@@ -23,6 +24,7 @@ import { applyScreens, createStageWindow, moveOutputToSecondary, notifyScreensCh
 import { loadBibleCatalog, loadBundledBible, loadBundledBibleById } from './bible'
 import { remoteInfo, startServer, stopServer } from './server'
 import { getPendingUpdate } from './updates'
+import { logError } from './log'
 
 type MediaKind = 'image' | 'video' | 'audio' | 'any'
 
@@ -377,7 +379,24 @@ export function registerIpc(): void {
 
   ipcMain.handle('update:get', async () => getPendingUpdate())
 
+  ipcMain.handle('store:recovery', async () => getDataRecovery())
+
+  ipcMain.handle('log:error', async (_event, input: { source?: string; message?: string; stack?: string }) => {
+    const source = typeof input?.source === 'string' ? input.source.slice(0, 80) : 'renderer'
+    const message = typeof input?.message === 'string' ? input.message.slice(0, 2000) : 'error sin mensaje'
+    const stack = typeof input?.stack === 'string' ? input.stack.slice(0, 8000) : ''
+    logError(source, stack ? `${message}\n${stack}` : message)
+    return true
+  })
+
   ipcMain.handle('shell:openExternal', async (_event, url: string) => {
+    // Solo enlaces web: nada de file:// ni protocolos de otras aplicaciones.
+    try {
+      const parsed = new URL(url)
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false
+    } catch {
+      return false
+    }
     await shell.openExternal(url)
     return true
   })

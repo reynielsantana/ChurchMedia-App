@@ -2,6 +2,7 @@ import { parsePptxBuffer } from '../shared/pptx'
 import type { PresentationImport, PresentationSlideImport, Slide } from '../shared/types'
 import { uid } from '../shared/utils'
 import { mimeFromName } from './media'
+import { askRemotePin, remotePinHeaders } from './remotePin'
 
 export type ImportKind = 'image' | 'video' | 'audio' | 'presentation'
 
@@ -41,11 +42,14 @@ function chooseFiles(accept: string): Promise<File[]> {
 }
 
 async function uploadWebFile(file: Blob, name: string): Promise<string> {
-  const response = await fetch(`/media?name=${encodeURIComponent(name)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': mimeFromName(name) },
-    body: file,
-  })
+  const send = () =>
+    fetch(`/media?name=${encodeURIComponent(name)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': mimeFromName(name), ...remotePinHeaders() },
+      body: file,
+    })
+  let response = await send()
+  if (response.status === 401 && askRemotePin()) response = await send()
   const data = (await response.json().catch(() => null)) as { ok?: boolean; url?: string; error?: string } | null
   if (!response.ok || !data?.url) throw new Error(data?.error ?? 'No se pudo subir el archivo')
   return data.url

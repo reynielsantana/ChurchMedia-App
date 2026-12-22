@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { DEFAULT_TIMER } from '../../shared/timer'
 import { DEFAULT_THEMES } from '../../shared/themes'
 import type { LiveState } from '../../shared/types'
+import { askRemotePin, remotePinHeaders } from '../remotePin'
 
 const EMPTY: LiveState = {
   slide: null,
@@ -78,14 +79,21 @@ export function useLiveState(screenId?: string) {
       void window.electronAPI.liveSet(patch)
       return
     }
-    // Control remoto / web: el estado viaja por el servidor local.
-    void fetch('/live', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    }).catch(() => {
-      // Sin conexión: se ignora.
-    })
+    // Control remoto / web: el estado viaja por el servidor local con el PIN
+    // que trajo el QR. Si falta o cambió, se pide una vez y se reintenta.
+    const send = () =>
+      fetch('/live', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...remotePinHeaders() },
+        body: JSON.stringify(patch),
+      })
+    void send()
+      .then(async (response) => {
+        if (response.status === 401 && askRemotePin()) await send()
+      })
+      .catch(() => {
+        // Sin conexión: se ignora.
+      })
   }, [])
 
   return { live, updateLive, ready }

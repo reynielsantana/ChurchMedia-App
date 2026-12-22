@@ -3,6 +3,7 @@ import type {
   AsioInfo,
   BibleCatalogEntry,
   BibleModule,
+  DataRecoveryInfo,
   LiveState,
   PickedMedia,
   PresentationImport,
@@ -68,6 +69,8 @@ declare global {
       onScreens: (callback: (info: ScreensInfo) => void) => () => void
       openExternal: (url: string) => Promise<boolean>
       updateGet: () => Promise<UpdateInfo | null>
+  storeRecovery: () => Promise<DataRecoveryInfo | null>
+  logError: (input: { source: string; message: string; stack?: string }) => Promise<boolean>
       onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void
       textCurrentFile: () => Promise<string | null>
       textPickFile: () => Promise<string | null>

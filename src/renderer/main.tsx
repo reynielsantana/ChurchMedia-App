@@ -6,6 +6,7 @@ import { MobileControlApp } from './MobileControlApp'
 import { OverlayApp } from './OverlayApp'
 import { StageApp } from './StageApp'
 import { OutputApp } from './OutputApp'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import './index.css'
 
 const root = document.getElementById('root')!
@@ -30,7 +31,13 @@ createRoot(root).render(
     ) : (
       <AppProvider>
         <ReadyGate>
-          {isRemote ? <MobileControlApp /> : <ControlApp />}
+          {isRemote ? (
+            <MobileControlApp />
+          ) : (
+            <ErrorBoundary>
+              <ControlApp />
+            </ErrorBoundary>
+          )}
         </ReadyGate>
       </AppProvider>
     )}
@@ -47,4 +54,23 @@ function ReadyGate({ children }: { children: React.ReactNode }) {
     )
   }
   return <>{children}</>
+}
+
+// Errores del renderer al log de la app (solo cabina de escritorio).
+if (window.electronAPI) {
+  window.addEventListener('error', (event) => {
+    void window.electronAPI
+      .logError({ source: 'renderer:onerror', message: event.message, stack: event.error?.stack })
+      .catch(() => undefined)
+  })
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = event.reason as { message?: string; stack?: string } | undefined
+    void window.electronAPI
+      .logError({
+        source: 'renderer:unhandledrejection',
+        message: reason?.message ?? String(event.reason),
+        stack: reason?.stack,
+      })
+      .catch(() => undefined)
+  })
 }
