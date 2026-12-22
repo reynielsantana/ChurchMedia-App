@@ -363,6 +363,7 @@ export const DEFAULT_APP_DATA: AppData = {
     idleLogoEnabled: true,
     multitrackReceive: true,
     multitrackToken: '',
+    licenseDetectarLetras: '',
     multitrackOutputDeviceId: 'default',
     multitrackOutputDeviceLabel: '',
     textTemplate: '{reference}\n{text}',

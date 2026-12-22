@@ -5,6 +5,7 @@ import type {
   BibleCatalogEntry,
   BibleModule,
   DataRecoveryInfo,
+  LicenseCheck,
   LiveState,
   PickedMedia,
   PresentationImport,
@@ -54,6 +55,8 @@ export interface ElectronApi {
   screensRefresh: () => Promise<ScreensInfo>
   onScreens: (callback: (info: ScreensInfo) => void) => () => void
   openExternal: (url: string) => Promise<boolean>
+  licenseVerify: (code: string) => Promise<LicenseCheck>
+  licenseStatus: () => Promise<LicenseCheck>
   updateGet: () => Promise<UpdateInfo | null>
   storeRecovery: () => Promise<DataRecoveryInfo | null>
   logError: (input: { source: string; message: string; stack?: string }) => Promise<boolean>
@@ -118,6 +121,8 @@ const api: ElectronApi = {
     return () => ipcRenderer.removeListener('screens:changed', listener)
   },
   openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
+  licenseVerify: (code) => ipcRenderer.invoke('license:verify', code),
+  licenseStatus: () => ipcRenderer.invoke('license:status'),
   updateGet: () => ipcRenderer.invoke('update:get'),
   storeRecovery: () => ipcRenderer.invoke('store:recovery'),
   logError: (input) => ipcRenderer.invoke('log:error', input),

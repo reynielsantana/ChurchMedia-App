@@ -24,6 +24,7 @@ import { applyScreens, createStageWindow, moveOutputToSecondary, notifyScreensCh
 import { loadBibleCatalog, loadBundledBible, loadBundledBibleById } from './bible'
 import { remoteInfo, startServer, stopServer } from './server'
 import { getPendingUpdate } from './updates'
+import { verifyLicenseCode } from './license'
 import { logError } from './log'
 
 type MediaKind = 'image' | 'video' | 'audio' | 'any'
@@ -378,6 +379,17 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('update:get', async () => getPendingUpdate())
+
+  // Activación de «Detectar letras»: verificación offline del código firmado.
+  ipcMain.handle('license:verify', async (_event, code: string) =>
+    verifyLicenseCode(typeof code === 'string' ? code.slice(0, 4000) : ''),
+  )
+
+  ipcMain.handle('license:status', async () => {
+    const code = getStore().get()?.settings.licenseDetectarLetras || ''
+    if (!code) return { ok: false }
+    return verifyLicenseCode(code)
+  })
 
   ipcMain.handle('store:recovery', async () => getDataRecovery())
 

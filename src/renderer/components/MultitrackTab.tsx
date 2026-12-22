@@ -10,6 +10,7 @@ import {
   FolderOpen,
   Grid3x3,
   ListMusic,
+  Lock,
   Magnet,
   Music2,
   PanelBottom,
@@ -22,6 +23,7 @@ import {
   SkipBack,
   SkipForward,
   SlidersHorizontal,
+  Sparkles,
   Square,
   Timer,
   Trash2,
@@ -51,6 +53,7 @@ import { computeOnsets, computePeaksAsync, MultitrackEngine, snapToOnset } from 
 import { describeAudioOutputError, listAudioOutputs, supportsOutputRouting } from '../multitrack/audioOutput'
 import type { AudioOutputOption } from '../multitrack/audioOutput'
 import { AudioOutputDialog } from './AudioOutputDialog'
+import { DetectarLetrasDialog } from './DetectarLetrasDialog'
 import { Btn, cx, Field, inputClass } from './ui'
 
 interface Props {
@@ -590,6 +593,45 @@ export function MultitrackTab({ onSend, active = true }: Props) {
   const [playingProjectId, setPlayingProjectId] = useState<string | null>(null)
   const [syncMode, setSyncMode] = useState(false)
   const [syncIndex, setSyncIndex] = useState(0)
+
+  // «Detectar letras»: función de apoyo activada con código firmado.
+  const [detectarLetrasActive, setDetectarLetrasActive] = useState(false)
+  const [detectarLetrasOpen, setDetectarLetrasOpen] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    window.electronAPI
+      .licenseStatus()
+      .then((result) => {
+        if (!cancelled) setDetectarLetrasActive(result.ok)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const onDetectarLetras = useCallback(() => {
+    if (!detectarLetrasActive) {
+      setDetectarLetrasOpen(true)
+      return
+    }
+    // TODO(motor-detectar-letras): aquí entra la detección automática de cues
+    // (Whisper local + alineación contra la letra de la biblioteca). La
+    // activación ya está resuelta; falta implementar el motor.
+    setStatus('Detectar letras: activada. La detección automática llega en una próxima actualización.')
+  }, [detectarLetrasActive])
+
+  const onDetectarLetrasActivated = useCallback(
+    (code: string) => {
+      setDetectarLetrasActive(true)
+      setData((current) => ({
+        ...current,
+        settings: { ...current.settings, licenseDetectarLetras: code },
+      }))
+    },
+    [setData],
+  )
   const [autoAdvance, setAutoAdvance] = useState(true)
   const [status, setStatus] = useState('Listo')
   const [newSongId, setNewSongId] = useState(data.songs[0]?.id ?? '')
@@ -2696,6 +2738,24 @@ export function MultitrackTab({ onSend, active = true }: Props) {
                       </div>
                     )}
 
+                    <Btn
+                      className="h-7 w-full text-xs"
+                      onClick={onDetectarLetras}
+                      title={
+                        detectarLetrasActive
+                          ? 'Detectar automáticamente los tiempos de la letra'
+                          : 'Función de apoyo: se habilita con una ofrenda mínima de US$25'
+                      }
+                    >
+                      {detectarLetrasActive ? <Sparkles size={12} /> : <Lock size={12} />}
+                      Detectar letras
+                      {!detectarLetrasActive && (
+                        <span className="rounded bg-accent-500/15 px-1.5 py-0.5 text-[11px] font-bold text-accent-300">
+                          Apoyo US$25
+                        </span>
+                      )}
+                    </Btn>
+
                     <div className="flex items-center gap-1.5">
                       <select
                         className={`${miniInput} min-w-0 flex-1`}
@@ -2912,6 +2972,12 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         onRefresh={() => void refreshAudioDevices()}
         onSelect={chooseAudioOutput}
         onOpenAsioPanel={() => void openAsioPanel()}
+      />
+
+      <DetectarLetrasDialog
+        open={detectarLetrasOpen}
+        onClose={() => setDetectarLetrasOpen(false)}
+        onActivated={onDetectarLetrasActivated}
       />
     </div>
   )

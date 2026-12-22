@@ -462,6 +462,8 @@ export interface Settings {
   multitrackReceive: boolean
   /** Token opcional para autorizar el multitrack remoto (vacío = sin token). */
   multitrackToken: string
+  /** Código de activación firmado de «Detectar letras» (vacío = sin activar). */
+  licenseDetectarLetras: string
   /** Tarjeta de salida del multitrack (`default` = la del sistema). */
   multitrackOutputDeviceId: string
   /** Nombre legible de la salida elegida, para mostrarla si se desconecta. */
@@ -598,4 +600,13 @@ export interface UpdateInfo {
   version: string
   url: string
   notas?: string
+}
+
+/** Resultado de verificar un código de activación firmado. */
+export interface LicenseCheck {
+  ok: boolean
+  /** Correo del donante, solo si el código es válido. */
+  email?: string
+  /** Mensaje claro para el usuario cuando el código no sirve. */
+  error?: string
 }

@@ -4,6 +4,7 @@ import type {
   BibleCatalogEntry,
   BibleModule,
   DataRecoveryInfo,
+  LicenseCheck,
   LiveState,
   PickedMedia,
   PresentationImport,
@@ -68,6 +69,8 @@ declare global {
       screensRefresh: () => Promise<ScreensInfo>
       onScreens: (callback: (info: ScreensInfo) => void) => () => void
       openExternal: (url: string) => Promise<boolean>
+      licenseVerify: (code: string) => Promise<LicenseCheck>
+      licenseStatus: () => Promise<LicenseCheck>
       updateGet: () => Promise<UpdateInfo | null>
   storeRecovery: () => Promise<DataRecoveryInfo | null>
   logError: (input: { source: string; message: string; stack?: string }) => Promise<boolean>
