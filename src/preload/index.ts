@@ -58,6 +58,8 @@ export interface ElectronApi {
   licenseVerify: (code: string) => Promise<LicenseCheck>
   licenseStatus: () => Promise<LicenseCheck>
   updateGet: () => Promise<UpdateInfo | null>
+  updateDownload: () => Promise<boolean>
+  updateInstall: () => Promise<boolean>
   storeRecovery: () => Promise<DataRecoveryInfo | null>
   logError: (input: { source: string; message: string; stack?: string }) => Promise<boolean>
   onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void
@@ -124,6 +126,8 @@ const api: ElectronApi = {
   licenseVerify: (code) => ipcRenderer.invoke('license:verify', code),
   licenseStatus: () => ipcRenderer.invoke('license:status'),
   updateGet: () => ipcRenderer.invoke('update:get'),
+  updateDownload: () => ipcRenderer.invoke('update:download'),
+  updateInstall: () => ipcRenderer.invoke('update:install'),
   storeRecovery: () => ipcRenderer.invoke('store:recovery'),
   logError: (input) => ipcRenderer.invoke('log:error', input),
   onUpdateAvailable: (callback) => {

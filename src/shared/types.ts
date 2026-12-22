@@ -595,11 +595,22 @@ export interface PresentationImport {
 
 export type WindowKind = 'control' | 'output' | 'stage' | 'overlay'
 
-/** Aviso de actualización publicado en la página de ChurchMedia. */
+/**
+ * Estado de la actualización para el aviso de la cabina.
+ * - `available`: hay una versión más nueva. Si `auto` es true (Windows),
+ *   se puede descargar e instalar desde el programa; si no, descarga manual.
+ * - `downloading`: descargando dentro del programa (`percent` 0–100).
+ * - `ready`: descargada; falta reiniciar para instalar.
+ * - `error`: la descarga automática falló; queda la descarga manual.
+ */
 export interface UpdateInfo {
   version: string
   url: string
   notas?: string
+  phase: 'available' | 'downloading' | 'ready' | 'error'
+  auto: boolean
+  percent?: number
+  error?: string
 }
 
 /** Resultado de verificar un código de activación firmado. */

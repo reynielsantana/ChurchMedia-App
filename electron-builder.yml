@@ -41,3 +41,11 @@ linux:
   target:
     - AppImage
   artifactName: ChurchMedia-${version}.${ext}
+
+# Actualización automática en Windows: electron-updater lee latest.yml de la
+# última release pública. Cada release debe llevar adjuntos el .exe,
+# latest.yml y el .blockmap (lo hace el workflow de compilación).
+publish:
+  provider: github
+  owner: reynielsantana
+  repo: ChurchMedia

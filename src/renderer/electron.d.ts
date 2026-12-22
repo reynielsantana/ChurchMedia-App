@@ -72,6 +72,8 @@ declare global {
       licenseVerify: (code: string) => Promise<LicenseCheck>
       licenseStatus: () => Promise<LicenseCheck>
       updateGet: () => Promise<UpdateInfo | null>
+      updateDownload: () => Promise<boolean>
+      updateInstall: () => Promise<boolean>
   storeRecovery: () => Promise<DataRecoveryInfo | null>
   logError: (input: { source: string; message: string; stack?: string }) => Promise<boolean>
       onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void

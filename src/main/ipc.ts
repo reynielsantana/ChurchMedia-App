@@ -23,7 +23,7 @@ import { parsePptxBuffer } from '../shared/pptx'
 import { applyScreens, createStageWindow, moveOutputToSecondary, notifyScreensChanged, recreateOutputWindow, refreshScreens, screensInfo } from './windows'
 import { loadBibleCatalog, loadBundledBible, loadBundledBibleById } from './bible'
 import { remoteInfo, startServer, stopServer } from './server'
-import { getPendingUpdate } from './updates'
+import { downloadUpdate, getPendingUpdate, installUpdate } from './updates'
 import { verifyLicenseCode } from './license'
 import { logError } from './log'
 
@@ -379,6 +379,8 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('update:get', async () => getPendingUpdate())
+  ipcMain.handle('update:download', async () => downloadUpdate())
+  ipcMain.handle('update:install', async () => installUpdate())
 
   // Activación de «Detectar letras»: verificación offline del código firmado.
   ipcMain.handle('license:verify', async (_event, code: string) =>
