@@ -6,6 +6,7 @@ import type { BibleCategory, ContentTheme, OverlayStyle, Slide } from '../../sha
 import { useApp } from '../context/AppContext'
 import { Btn, Field, cx, inputClass } from './ui'
 import { DetectarLetrasDialog } from './DetectarLetrasDialog'
+import { SeguirLecturaPanel } from './SeguirLecturaPanel'
 
 interface Props {
   onSend: (slide: Slide) => void
@@ -62,6 +63,9 @@ export function BibleTab({ onSend, onAdd }: Props) {
   const [seguirLecturaActive, setSeguirLecturaActive] = useState(false)
   const [seguirLecturaOpen, setSeguirLecturaOpen] = useState(false)
   const [seguirLecturaNotice, setSeguirLecturaNotice] = useState<string | null>(null)
+  const [seguirPanelOpen, setSeguirPanelOpen] = useState(false)
+  const [manualNonce, setManualNonce] = useState(0)
+  const bumpManual = () => setManualNonce((n) => n + 1)
 
   useEffect(() => {
     let cancelled = false
@@ -81,12 +85,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
       setSeguirLecturaOpen(true)
       return
     }
-    // TODO(motor-seguir-lectura): aquí entra el seguimiento por voz de la
-    // lectura bíblica (Whisper local + alineación contra el pasaje en
-    // pantalla). La activación ya está resuelta; falta implementar el motor.
-    setSeguirLecturaNotice(
-      'Seguir lectura: activada. El seguimiento por voz de la lectura llega en una próxima actualización.',
-    )
+    setSeguirPanelOpen((open) => !open)
   }
 
   const onSeguirLecturaActivated = (code: string) => {
@@ -271,7 +270,7 @@ export function BibleTab({ onSend, onAdd }: Props) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
         const delta = event.key === 'ArrowDown' ? 1 : -1
-        setVerse((current) => Math.min(verses.length, Math.max(1, current + delta)))
+        bumpManual(); setVerse((current) => Math.min(verses.length, Math.max(1, current + delta)))
       } else if (event.key === 'Enter') {
         event.preventDefault()
         sendRef.current(verseRef.current)
@@ -373,6 +372,25 @@ export function BibleTab({ onSend, onAdd }: Props) {
           </div>
         </header>
 
+        {seguirPanelOpen && seguirLecturaActive && (
+          <SeguirLecturaPanel
+            verseTexts={verses.map((v) => v.text)}
+            currentVerse={verse}
+            manualNonce={manualNonce}
+            onGoToVerse={(n) => {
+              setVerse(n)
+              sendVerse(n)
+            }}
+            onNextChapter={() => {
+              if (chapter < book.chapters) {
+                setChapter(chapter + 1)
+                setVerse(1)
+              }
+            }}
+            onClose={() => setSeguirPanelOpen(false)}
+          />
+        )}
+
         {seguirLecturaNotice && (
           <div className="flex shrink-0 items-center gap-2 border-b border-cab-700 bg-cab-900 px-3 py-2 text-xs text-slate-200">
             <Ear size={13} className="shrink-0 text-accent-400" />
@@ -434,8 +452,8 @@ export function BibleTab({ onSend, onAdd }: Props) {
                 <button
                   key={v.n}
                   type="button"
-                  onClick={() => setVerse(v.n)}
-                  onDoubleClick={() => sendVerse(v.n)}
+                  onClick={() => { bumpManual(); setVerse(v.n) }}
+                  onDoubleClick={() => { bumpManual(); sendVerse(v.n) }}
                   className={cx(
                     'flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors',
                     verse === v.n ? 'bg-accent-500/15 ring-1 ring-inset ring-accent-500/40' : 'hover:bg-cab-800/70',
@@ -629,8 +647,8 @@ export function BibleTab({ onSend, onAdd }: Props) {
                 <button
                   key={v.n}
                   type="button"
-                  onClick={() => setVerse(v.n)}
-                  onDoubleClick={() => sendVerse(v.n)}
+                  onClick={() => { bumpManual(); setVerse(v.n) }}
+                  onDoubleClick={() => { bumpManual(); sendVerse(v.n) }}
                   className={cx(
                     'h-6 rounded border text-[11px]',
                     v.n === verse

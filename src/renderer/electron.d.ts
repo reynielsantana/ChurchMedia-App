@@ -11,7 +11,10 @@ import type {
   RemoteInfo,
   ScreenConfig,
   ScreensInfo,
+  TranscribeResult,
   UpdateInfo,
+  WhisperProgress,
+  WhisperStatus,
   WindowKind,
 } from '../shared/types'
 
@@ -71,6 +74,10 @@ declare global {
       openExternal: (url: string) => Promise<boolean>
       licenseVerify: (code: string) => Promise<LicenseCheck>
       licenseStatus: () => Promise<LicenseCheck>
+      whisperStatus: () => Promise<WhisperStatus>
+      whisperEnsure: () => Promise<WhisperStatus>
+      whisperTranscribe: (input: { wav: ArrayBuffer; prompt?: string }) => Promise<TranscribeResult>
+      onWhisperProgress: (callback: (progress: WhisperProgress) => void) => () => void
       updateGet: () => Promise<UpdateInfo | null>
       updateDownload: () => Promise<boolean>
       updateInstall: () => Promise<boolean>

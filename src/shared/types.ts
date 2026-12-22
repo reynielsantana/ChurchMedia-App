@@ -621,3 +621,33 @@ export interface LicenseCheck {
   /** Mensaje claro para el usuario cuando el código no sirve. */
   error?: string
 }
+
+/** Estado del motor de voz local (whisper.cpp + modelo) de las funciones inteligentes. */
+export interface WhisperStatus {
+  /** Binario y modelo ya descargados y verificados. */
+  ready: boolean
+  /** La plataforma tiene binario oficial disponible para descargar. */
+  supported: boolean
+  /** Mensaje claro cuando no está listo o no hay soporte. */
+  message?: string
+}
+
+export interface WhisperProgress {
+  phase: 'binary' | 'model' | 'verify' | 'done' | 'error'
+  /** 0..1 dentro de la fase. */
+  percent: number
+  message: string
+}
+
+/** Palabra transcrita con su tiempo dentro del audio. */
+export interface TranscribedWord {
+  text: string
+  startMs: number
+  endMs: number
+}
+
+export interface TranscribeResult {
+  ok: boolean
+  words: TranscribedWord[]
+  error?: string
+}

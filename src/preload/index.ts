@@ -12,7 +12,10 @@ import type {
   RemoteInfo,
   ScreenConfig,
   ScreensInfo,
+  TranscribeResult,
   UpdateInfo,
+  WhisperProgress,
+  WhisperStatus,
   WindowKind,
 } from '../shared/types'
 
@@ -57,6 +60,10 @@ export interface ElectronApi {
   openExternal: (url: string) => Promise<boolean>
   licenseVerify: (code: string) => Promise<LicenseCheck>
   licenseStatus: () => Promise<LicenseCheck>
+  whisperStatus: () => Promise<WhisperStatus>
+  whisperEnsure: () => Promise<WhisperStatus>
+  whisperTranscribe: (input: { wav: ArrayBuffer; prompt?: string }) => Promise<TranscribeResult>
+  onWhisperProgress: (callback: (progress: WhisperProgress) => void) => () => void
   updateGet: () => Promise<UpdateInfo | null>
   updateDownload: () => Promise<boolean>
   updateInstall: () => Promise<boolean>
@@ -125,6 +132,14 @@ const api: ElectronApi = {
   openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
   licenseVerify: (code) => ipcRenderer.invoke('license:verify', code),
   licenseStatus: () => ipcRenderer.invoke('license:status'),
+  whisperStatus: () => ipcRenderer.invoke('whisper:status'),
+  whisperEnsure: () => ipcRenderer.invoke('whisper:ensure'),
+  whisperTranscribe: (input) => ipcRenderer.invoke('whisper:transcribe', input),
+  onWhisperProgress: (callback) => {
+    const listener = (_event: unknown, progress: WhisperProgress) => callback(progress)
+    ipcRenderer.on('whisper:progress', listener)
+    return () => ipcRenderer.removeListener('whisper:progress', listener)
+  },
   updateGet: () => ipcRenderer.invoke('update:get'),
   updateDownload: () => ipcRenderer.invoke('update:download'),
   updateInstall: () => ipcRenderer.invoke('update:install'),

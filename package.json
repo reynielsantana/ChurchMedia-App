@@ -1,6 +1,6 @@
 {
   "name": "churchmedia",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "author": "ChurchMedia",
   "description": "ChurchMedia - proyección en vivo offline para iglesias",
@@ -17,7 +17,8 @@
     "dist:linux": "npm run build && electron-builder --linux",
     "dist:mac": "npm run build && electron-builder --mac",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.main.json --noEmit",
-    "import:bibles": "node scripts/import-bibles.mjs"
+    "import:bibles": "node scripts/import-bibles.mjs",
+    "test": "node --experimental-strip-types tests/align.test.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

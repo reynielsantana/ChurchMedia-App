@@ -54,6 +54,7 @@ import { describeAudioOutputError, listAudioOutputs, supportsOutputRouting } fro
 import type { AudioOutputOption } from '../multitrack/audioOutput'
 import { AudioOutputDialog } from './AudioOutputDialog'
 import { DetectarLetrasDialog } from './DetectarLetrasDialog'
+import { DetectLyricsRunDialog } from './DetectLyricsRunDialog'
 import { Btn, cx, Field, inputClass } from './ui'
 
 interface Props {
@@ -597,6 +598,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
   // «Detectar letras»: función de apoyo activada con código firmado.
   const [detectarLetrasActive, setDetectarLetrasActive] = useState(false)
   const [detectarLetrasOpen, setDetectarLetrasOpen] = useState(false)
+  const [detectarRunOpen, setDetectarRunOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -616,10 +618,7 @@ export function MultitrackTab({ onSend, active = true }: Props) {
       setDetectarLetrasOpen(true)
       return
     }
-    // TODO(motor-detectar-letras): aquí entra la detección automática de cues
-    // (Whisper local + alineación contra la letra de la biblioteca). La
-    // activación ya está resuelta; falta implementar el motor.
-    setStatus('Detectar letras: activada. La detección automática llega en una próxima actualización.')
+    setDetectarRunOpen(true)
   }, [detectarLetrasActive])
 
   const onDetectarLetrasActivated = useCallback(
@@ -2977,6 +2976,17 @@ export function MultitrackTab({ onSend, active = true }: Props) {
         onRefresh={() => void refreshAudioDevices()}
         onSelect={chooseAudioOutput}
         onOpenAsioPanel={() => void openAsioPanel()}
+      />
+
+      <DetectLyricsRunDialog
+        open={detectarRunOpen}
+        project={project}
+        song={song}
+        onClose={() => setDetectarRunOpen(false)}
+        onApply={(cues) => {
+          patchProject({ cues })
+          setStatus('Detectar letras: tiempos colocados. Revisa la secuencia y ajusta lo que haga falta.')
+        }}
       />
 
       <DetectarLetrasDialog

@@ -25,6 +25,7 @@ import { loadBibleCatalog, loadBundledBible, loadBundledBibleById } from './bibl
 import { remoteInfo, startServer, stopServer } from './server'
 import { downloadUpdate, getPendingUpdate, installUpdate } from './updates'
 import { verifyLicenseCode } from './license'
+import { ensureWhisper, transcribeWav, whisperStatus } from './whisper'
 import { logError } from './log'
 
 type MediaKind = 'image' | 'video' | 'audio' | 'any'
@@ -392,6 +393,31 @@ export function registerIpc(): void {
     if (!code) return { ok: false }
     return verifyLicenseCode(code)
   })
+
+  // Motor de voz local (funciones inteligentes): descarga única + transcripción.
+  ipcMain.handle('whisper:status', async () => whisperStatus())
+  ipcMain.handle('whisper:ensure', async (event) =>
+    ensureWhisper((progress) => {
+      if (!event.sender.isDestroyed()) event.sender.send('whisper:progress', progress)
+    }),
+  )
+  ipcMain.handle(
+    'whisper:transcribe',
+    async (_event, input: { wav?: ArrayBuffer; prompt?: string }) => {
+      try {
+        if (!input?.wav || input.wav.byteLength === 0) {
+          return { ok: false, words: [], error: 'No llegó audio para analizar.' }
+        }
+        if (input.wav.byteLength > 200 * 1024 * 1024) {
+          return { ok: false, words: [], error: 'El audio es demasiado largo para analizarlo de una vez.' }
+        }
+        const words = await transcribeWav(Buffer.from(input.wav), { prompt: input.prompt })
+        return { ok: true, words }
+      } catch (error) {
+        return { ok: false, words: [], error: error instanceof Error ? error.message : 'No se pudo analizar el audio.' }
+      }
+    },
+  )
 
   ipcMain.handle('store:recovery', async () => getDataRecovery())
 
