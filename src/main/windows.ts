@@ -5,6 +5,7 @@ import { app, BrowserWindow, screen } from 'electron'
 import type { ScreenConfig, ScreensInfo, WindowKind } from '../shared/types'
 import {
   broadcastLive,
+  broadcastStageMessage,
   getControlWindow,
   getOutputWindow,
   getScreens,
@@ -65,6 +66,7 @@ export function createControlWindow(): BrowserWindow {
     // La salida no debe quedar proyectando cuando se cierra el control.
     destroyOutputWindow()
     destroyScreenWindows()
+    closeAlphaWindow()
     if (process.platform !== 'darwin') app.quit()
   })
   setControlWindow(win)
@@ -314,9 +316,72 @@ export function createStageWindow(): BrowserWindow {
     webPreferences,
   })
   win.loadURL(pageUrl('stage'))
-  win.webContents.on('did-finish-load', broadcastLive)
+  win.webContents.on('did-finish-load', () => {
+    broadcastLive()
+    broadcastStageMessage()
+  })
   win.on('closed', () => {})
   return win
+}
+
+/**
+ * Ventana de salida transparente (alpha) para OBS/vMix.
+ *
+ * Muestra SOLO la letra/logo sobre fondo transparente (vista overlay), en una
+ * ventana 1920×1080 con título propio para capturarla en OBS con
+ * «Captura de ventana» (Windows Graphics Capture + Permitir transparencia)
+ * o convertirla a NDI con NDI Scan Converter. La vía recomendada sigue
+ * siendo la fuente Navegador con la URL /overlay (alpha real sin ventana).
+ *
+ * NDI nativo: no se incluye hoy. La librería mantenida
+ * (@stagetimerio/grandiose) es un addon C++ que exige recompilar contra
+ * Electron, desempaquetar de asar y binarios por arquitectura, lo que rompe
+ * el .dmg universal de Mac y añade el SDK de NDI al instalador. Cuando se
+ * haga, el emisor se enchufa aquí: capturar fotogramas de esta ventana
+ * (webContents 'paint' en offscreen o capturePage) en BGRA y enviarlos con
+ * grandiose.send(); la vista alpha ya es exactamente el fotograma a enviar.
+ */
+let alphaWindow: BrowserWindow | null = null
+
+export function createAlphaWindow(style: 'lower' | 'full' = 'lower'): BrowserWindow {
+  if (alphaWindow && !alphaWindow.isDestroyed()) {
+    alphaWindow.loadURL(`${pageUrl('overlay')}&style=${style}&box=0`)
+    alphaWindow.show()
+    alphaWindow.focus()
+    return alphaWindow
+  }
+  const win = new BrowserWindow({
+    width: 1920,
+    height: 1080,
+    frame: false,
+    resizable: true,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    title: 'ChurchMedia — Salida transparente (OBS/vMix)',
+    webPreferences,
+  })
+  win.loadURL(`${pageUrl('overlay')}&style=${style}&box=0`)
+  win.webContents.on('did-finish-load', broadcastLive)
+  win.on('closed', () => {
+    if (alphaWindow === win) alphaWindow = null
+  })
+  alphaWindow = win
+  return win
+}
+
+export function closeAlphaWindow(): boolean {
+  if (!alphaWindow || alphaWindow.isDestroyed()) {
+    alphaWindow = null
+    return false
+  }
+  alphaWindow.close()
+  alphaWindow = null
+  return true
+}
+
+export function isAlphaWindowOpen(): boolean {
+  return Boolean(alphaWindow && !alphaWindow.isDestroyed())
 }
 
 export function moveOutputToSecondary(): boolean {

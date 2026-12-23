@@ -11,6 +11,7 @@ import type {
   RemoteInfo,
   ScreenConfig,
   ScreensInfo,
+  StageMessage,
   TranscribeResult,
   UpdateInfo,
   WhisperProgress,
@@ -56,6 +57,12 @@ declare global {
       showOutput: () => Promise<void>
       hideOutput: () => Promise<void>
       stageShow: () => Promise<boolean>
+  stageMessageGet: () => Promise<StageMessage>
+  stageMessageSet: (input: Partial<StageMessage>) => Promise<StageMessage>
+  onStageMessage: (callback: (message: StageMessage) => void) => () => void
+  alphaShow: (style?: 'lower' | 'full') => Promise<boolean>
+  alphaClose: () => Promise<boolean>
+  alphaOpen: () => Promise<boolean>
       setTransparent: (value: boolean) => Promise<void>
       exportPackage: () => Promise<void>
       importPackage: () => Promise<AppData | null>

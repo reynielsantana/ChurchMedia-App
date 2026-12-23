@@ -12,6 +12,7 @@ import type {
   RemoteInfo,
   ScreenConfig,
   ScreensInfo,
+  StageMessage,
   TranscribeResult,
   UpdateInfo,
   WhisperProgress,
@@ -42,6 +43,12 @@ export interface ElectronApi {
   showOutput: () => Promise<void>
   hideOutput: () => Promise<void>
   stageShow: () => Promise<boolean>
+  stageMessageGet: () => Promise<StageMessage>
+  stageMessageSet: (input: Partial<StageMessage>) => Promise<StageMessage>
+  onStageMessage: (callback: (message: StageMessage) => void) => () => void
+  alphaShow: (style?: 'lower' | 'full') => Promise<boolean>
+  alphaClose: () => Promise<boolean>
+  alphaOpen: () => Promise<boolean>
   setTransparent: (value: boolean) => Promise<void>
   exportPackage: () => Promise<void>
   importPackage: () => Promise<AppData | null>
@@ -111,6 +118,16 @@ const api: ElectronApi = {
   showOutput: () => ipcRenderer.invoke('output:show'),
   hideOutput: () => ipcRenderer.invoke('output:hide'),
   stageShow: () => ipcRenderer.invoke('stage:show'),
+  stageMessageGet: () => ipcRenderer.invoke('stageMessage:get'),
+  stageMessageSet: (input) => ipcRenderer.invoke('stageMessage:set', input),
+  onStageMessage: (callback) => {
+    const listener = (_event: unknown, message: StageMessage) => callback(message)
+    ipcRenderer.on('stageMessage:changed', listener)
+    return () => ipcRenderer.removeListener('stageMessage:changed', listener)
+  },
+  alphaShow: (style) => ipcRenderer.invoke('alpha:show', style),
+  alphaClose: () => ipcRenderer.invoke('alpha:close'),
+  alphaOpen: () => ipcRenderer.invoke('alpha:open'),
   setTransparent: (value) => ipcRenderer.invoke('output:transparent', value),
 
   exportPackage: () => ipcRenderer.invoke('app:export'),

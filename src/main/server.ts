@@ -4,11 +4,11 @@ import type { Server, ServerResponse } from 'node:http'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { getLive, getStore, setLive, onLiveChange } from './runtime'
+import { getLive, getStageMessage, getStore, setLive, setStageMessage, onLiveChange, onStageMessageChange } from './runtime'
 import { loadBibleCatalog, loadBundledBible, loadBundledBibleById } from './bible'
 import { ensureMediaDir, mediaDir, mediaUrl } from './media'
 import { DEFAULT_TEXT_TEMPLATE, formatSlideText, uid } from '../shared/utils'
-import type { AppData, LiveState, MultitrackCue, RemoteInfo, Slide } from '../shared/types'
+import type { AppData, LiveState, MultitrackCue, RemoteInfo, Slide, StageMessage } from '../shared/types'
 import { packSong } from '../shared/slides'
 
 /** Directorio con el build de producción (dist). */
@@ -365,6 +365,45 @@ export function startServer(port: number = serverPort): Promise<Server> {
       if (typeof patch === 'object' && !Array.isArray(patch)) {
         setLive(patch)
         sendJson(res, 200, { ok: true, revision: getLive().revision })
+      } else {
+        sendJson(res, 400, { ok: false, error: 'cuerpo inválido' })
+      }
+      return
+    }
+
+    // Mensaje privado a la tarima: lectura SSE para el monitor de escenario
+    // web; escritura solo con el PIN del control remoto. La salida y la
+    // superposición nunca se suscriben a este canal.
+    if (req.method === 'GET' && pathname === '/stage-message') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+      })
+      res.write('retry: 3000\n\n')
+      res.write(`data: ${JSON.stringify(getStageMessage())}\n\n`)
+      const unsubscribe = onStageMessageChange((message) => {
+        if (!res.writableEnded) res.write(`data: ${JSON.stringify(message)}\n\n`)
+      })
+      const timer = setInterval(() => {
+        if (!res.writableEnded) res.write(':\u0000\n\n')
+      }, 15000)
+      req.on('close', () => {
+        clearInterval(timer)
+        unsubscribe()
+      })
+      return
+    }
+
+    if (req.method === 'POST' && pathname === '/stage-message') {
+      if (!isAuthorized(req, url)) {
+        rejectUnauthorized(res)
+        return
+      }
+      const input = (await readJsonBody(req, res)) as Partial<StageMessage> | null
+      if (input === null) return
+      if (typeof input === 'object' && !Array.isArray(input)) {
+        sendJson(res, 200, { ok: true, message: setStageMessage(input) })
       } else {
         sendJson(res, 400, { ok: false, error: 'cuerpo inválido' })
       }

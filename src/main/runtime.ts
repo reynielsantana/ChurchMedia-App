@@ -6,7 +6,7 @@ import { DEFAULT_APP_DATA } from '../shared/seed'
 import { DEFAULT_TIMER } from '../shared/timer'
 import { DEFAULT_TEXT_TEMPLATE, formatSlideText } from '../shared/utils'
 import { resolveThemes, themeBackgroundId } from '../shared/themes'
-import type { AppData, Background, DataRecoveryInfo, LiveState, ScreenConfig, Slide, TimerEndAction } from '../shared/types'
+import type { AppData, Background, DataRecoveryInfo, LiveState, ScreenConfig, Slide, StageMessage, TimerEndAction } from '../shared/types'
 
 let appStore: Store<AppData> | null = null
 let screensStore: Store<ScreenConfig[]> | null = null
@@ -351,6 +351,53 @@ export function setLive(patch: Partial<LiveState>): LiveState {
   broadcastLive()
   for (const listener of liveListeners) listener(live)
   return live
+}
+
+/* ------------------------------------------------------------------------- */
+/* Mensaje privado a la tarima (canal separado: nunca llega a la salida)     */
+/* ------------------------------------------------------------------------- */
+
+let stageMessage: StageMessage = { text: '', visible: false, updatedAt: 0 }
+const stageMessageListeners = new Set<(message: StageMessage) => void>()
+
+export function onStageMessageChange(callback: (message: StageMessage) => void): () => void {
+  stageMessageListeners.add(callback)
+  return () => {
+    stageMessageListeners.delete(callback)
+  }
+}
+
+export function getStageMessage(): StageMessage {
+  return stageMessage
+}
+
+/** Texto saneado: una o dos líneas cortas, sin control. Vacío = ocultar. */
+export function setStageMessage(input: Partial<StageMessage>): StageMessage {
+  const text = typeof input.text === 'string'
+    ? input.text.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 280)
+    : stageMessage.text
+  stageMessage = {
+    text,
+    visible: Boolean(input.visible) && text.length > 0,
+    updatedAt: Date.now(),
+  }
+  broadcastStageMessage()
+  for (const listener of stageMessageListeners) listener(stageMessage)
+  return stageMessage
+}
+
+/**
+ * Solo cabina y escenario reciben el mensaje por IPC. Las ventanas de
+ * salida/superposición ni siquiera lo reciben, así no puede filtrarse a
+ * la congregación ni a la transmisión.
+ */
+export function broadcastStageMessage(): void {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (win.isDestroyed() || win.webContents.isDestroyed()) continue
+    const url = win.webContents.getURL()
+    if (url.includes('window=output') || url.includes('window=overlay')) continue
+    win.webContents.send('stageMessage:changed', stageMessage)
+  }
 }
 
 export function broadcastLive(): void {

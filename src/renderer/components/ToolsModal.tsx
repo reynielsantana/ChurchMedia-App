@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react'
-import { MonitorPlay, Palette, Radio, Settings2, Sparkles, Timer, X } from 'lucide-react'
+import { Megaphone, MonitorPlay, Palette, Radio, Settings2, Sparkles, Timer, X } from 'lucide-react'
 import type { LiveState } from '../../shared/types'
 import { useApp } from '../context/AppContext'
 import { LiveControls } from './LiveControls'
 import { LyricsAnimationPanel } from './LyricsAnimationPanel'
+import { StageMessagePanel } from './StageMessagePanel'
 import { TextOutputPanel } from './TextOutputPanel'
 import { ThemePanel } from './ThemePanel'
 import { TimerControls } from './TimerControls'
 import { Btn, cx } from './ui'
 import { useAppVersion } from '../useAppVersion'
 
-type ToolTab = 'timer' | 'text' | 'appearance' | 'animation' | 'themes'
+type ToolTab = 'timer' | 'stage' | 'text' | 'appearance' | 'animation' | 'themes'
 
 const TABS: Array<{ id: ToolTab; label: string; icon: typeof Timer }> = [
   { id: 'timer', label: 'Cuenta regresiva', icon: Timer },
+  { id: 'stage', label: 'Mensaje a tarima', icon: Megaphone },
   { id: 'text', label: 'OBS / vMix', icon: Radio },
   { id: 'appearance', label: 'Apariencia', icon: MonitorPlay },
   { id: 'animation', label: 'Letras animadas', icon: Sparkles },
@@ -63,7 +65,7 @@ export function ToolsModal({ open, onClose, live, updateLive }: Props) {
           <Btn className="ml-auto h-8 px-2" onClick={onClose}><X size={14} /> Cerrar</Btn>
         </header>
 
-        <nav className="grid shrink-0 grid-cols-2 gap-1 border-b border-cab-700 bg-cab-900 p-2 sm:grid-cols-5">
+        <nav className="grid shrink-0 grid-cols-3 gap-1 border-b border-cab-700 bg-cab-900 p-2 sm:grid-cols-6">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -83,6 +85,7 @@ export function ToolsModal({ open, onClose, live, updateLive }: Props) {
 
         <div className="min-h-0 flex-1 overflow-auto">
           {tab === 'timer' && <TimerControls timer={live.timer} updateLive={updateLive} />}
+          {tab === 'stage' && <StageMessagePanel />}
           {tab === 'text' && (
             <TextOutputPanel
               template={data.settings.textTemplate}

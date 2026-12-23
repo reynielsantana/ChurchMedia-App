@@ -424,6 +424,17 @@ export interface LiveState {
   revision: number
 }
 
+/**
+ * Mensaje privado para la tarima. Viaja en un canal SEPARADO del LiveState:
+ * la salida a congregación y la superposición OBS/vMix nunca lo reciben ni
+ * lo renderizan; solo lo ven la cabina y el monitor de escenario.
+ */
+export interface StageMessage {
+  text: string
+  visible: boolean
+  updatedAt: number
+}
+
 /** Última referencia bíblica abierta por el operador. */
 export interface BibleLastReading {
   translationId: string

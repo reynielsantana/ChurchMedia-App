@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, ExternalLink, Radio } from 'lucide-react'
+import { Check, Copy, ExternalLink, MonitorUp, Radio, X } from 'lucide-react'
 import type { RemoteInfo, Slide } from '../../shared/types'
 import { DEFAULT_TEXT_TEMPLATE, formatSlideText } from '../../shared/utils'
 import { Btn, Field, inputClass } from './ui'
@@ -44,8 +44,9 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
   }
 
   const rows: Array<{ label: string; url: string; hint: string }> = [
-    { label: 'Superposición OBS/vMix', url: `${origin}/?window=overlay`, hint: 'Fondo transparente, letra abajo' },
-    { label: 'Superposición a pantalla completa', url: `${origin}/?window=overlay&style=full`, hint: 'Letra centrada' },
+    { label: 'Salida transparente OBS/vMix (recomendada)', url: `${origin}/overlay?box=0`, hint: 'Solo letra y logo, sin fondo ni caja' },
+    { label: 'Transparente a pantalla completa', url: `${origin}/overlay?style=full&box=0`, hint: 'Letra centrada, sin fondo' },
+    { label: 'Superposición con caja oscura', url: `${origin}/overlay`, hint: 'Letra abajo sobre caja semitransparente' },
     { label: 'Texto plano', url: `${origin}/text`, hint: 'Para OBS Text o vMix Data Source' },
     { label: 'Texto JSON', url: `${origin}/text.json`, hint: 'Campos title, reference, text…' },
   ]
@@ -53,10 +54,37 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
   return (
     <div className="space-y-4 p-3">
       <div className="rounded-xl border border-cab-700 bg-cab-900/60 p-3 text-[11px] leading-relaxed text-slate-400">
-        Añade una fuente <span className="font-bold text-slate-200">Navegador</span> en OBS o una entrada
-        <span className="font-bold text-slate-200"> Web Browser</span> en vMix con una de estas direcciones. La letra
-        al aire se actualiza sola y el fondo es transparente.
+        <p>
+          <span className="font-bold text-slate-200">Transparencia real, sin pantalla verde.</span> En OBS añade una
+          fuente <span className="font-bold text-slate-200">Navegador</span> (1920×1080) y en vMix una entrada
+          <span className="font-bold text-slate-200"> Web Browser</span> con la primera dirección: solo viajan la
+          letra y el logo, con fondo transparente, sobre tu cámara.
+        </p>
+        <p className="mt-1.5">
+          Alternativa: abre la <span className="font-bold text-slate-200">ventana transparente</span> de abajo y
+          captúrala en OBS con «Captura de ventana» (método Windows Graphics Capture y «Permitir transparencia»).
+        </p>
+        <p className="mt-1.5">
+          <span className="font-bold text-amber-300">NDI:</span> ChurchMedia todavía no emite NDI nativo. Para llevar
+          esta salida por NDI, convierte la ventana transparente con <span className="font-bold text-slate-200">NDI
+          Scan Converter</span> (NDI Tools, gratis) o usa la salida NDI de OBS; en vMix, la entrada Web Browser ya
+          entra con transparencia sin NDI.
+        </p>
       </div>
+
+      {window.electronAPI && (
+        <div className="flex flex-wrap gap-1.5">
+          <Btn className="min-h-9 flex-1 px-3 text-[11px]" onClick={() => void window.electronAPI.alphaShow('lower')}>
+            <MonitorUp size={13} /> Abrir ventana transparente
+          </Btn>
+          <Btn className="min-h-9 flex-1 px-3 text-[11px]" onClick={() => void window.electronAPI.alphaShow('full')}>
+            <MonitorUp size={13} /> Transparente pantalla completa
+          </Btn>
+          <Btn className="min-h-9 px-3 text-[11px]" onClick={() => void window.electronAPI.alphaClose()}>
+            <X size={13} /> Cerrar
+          </Btn>
+        </div>
+      )}
 
       <div className="space-y-2">
         {rows.map((row) => (
@@ -66,7 +94,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
                 <div className="text-[11px] font-bold text-slate-200">{row.label}</div>
                 <div className="text-[11px] text-slate-400">{row.hint}</div>
               </div>
-              <Btn className="h-8 px-2 text-[11px]" onClick={() => void copy(row.label, row.url)}>
+              <Btn className="min-h-9 px-2 text-[11px]" onClick={() => void copy(row.label, row.url)}>
                 {copied === row.label ? <Check size={12} /> : <Copy size={12} />}
                 {copied === row.label ? 'Copiado' : 'Copiar'}
               </Btn>
@@ -92,7 +120,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
             </div>
             <div className="flex gap-1">
               <Btn
-                className="h-8 px-2 text-[11px]"
+                className="min-h-9 px-2 text-[11px]"
                 onClick={async () => {
                   if (!window.electronAPI) return
                   const next = await window.electronAPI.textPickFile()
@@ -103,7 +131,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
               </Btn>
               {file && (
                 <Btn
-                  className="h-8 px-2 text-[11px]"
+                  className="min-h-9 px-2 text-[11px]"
                   onClick={async () => {
                     if (!window.electronAPI) return
                     await window.electronAPI.textClearFile()
@@ -141,7 +169,7 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
         {PRESETS.map((preset) => (
           <Btn
             key={preset.label}
-            className="h-8 px-2 text-[11px]"
+            className="min-h-9 px-2 text-[11px]"
             active={template === preset.value}
             onClick={() => onChange(preset.value)}
           >
@@ -166,12 +194,12 @@ export function TextOutputPanel({ template, slide, onChange }: Props) {
       </div>
 
       <div className="flex gap-2">
-        <Btn className="h-9 flex-1 text-[11px]" onClick={() => void copy('texto', preview)}>
+        <Btn className="min-h-9 flex-1 text-[11px]" onClick={() => void copy('texto', preview)}>
           {copied === 'texto' ? <Check size={13} /> : <Copy size={13} />} Copiar texto actual
         </Btn>
         {window.electronAPI && (
           <Btn
-            className="h-9 flex-1 text-[11px]"
+            className="min-h-9 flex-1 text-[11px]"
             onClick={() => void window.electronAPI.openExternal(rows[0].url)}
           >
             <ExternalLink size={13} /> Abrir superposición

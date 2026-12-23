@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, screen, shell } from 'electron'
 import type { IpcMainInvokeEvent, OpenDialogOptions, SaveDialogOptions } from 'electron'
-import type { AppData, AsioInfo, Background, BibleModule, LiveState, MultitrackCue, PickedMedia, PresentationImport, ScreenConfig } from '../shared/types'
+import type { AppData, AsioInfo, Background, BibleModule, LiveState, MultitrackCue, PickedMedia, PresentationImport, ScreenConfig, StageMessage } from '../shared/types'
 import {
   broadcastLive,
   getControlWindow,
@@ -11,16 +11,18 @@ import {
   getOutputWindow,
   getScreenLive,
   getScreens,
+  getStageMessage,
   getStore,
   getTextOutputFile,
   setLive,
   setScreens,
+  setStageMessage,
   setTextOutputFile,
   writeTextOutput,
 } from './runtime'
 import { copyToMedia, dataUrlToMedia, fileToDataUrl, mediaPathFromUrl, writeMediaData } from './media'
 import { parsePptxBuffer } from '../shared/pptx'
-import { applyScreens, createStageWindow, moveOutputToSecondary, notifyScreensChanged, recreateOutputWindow, refreshScreens, screensInfo } from './windows'
+import { applyScreens, closeAlphaWindow, createAlphaWindow, createStageWindow, isAlphaWindowOpen, moveOutputToSecondary, notifyScreensChanged, recreateOutputWindow, refreshScreens, screensInfo } from './windows'
 import { loadBibleCatalog, loadBundledBible, loadBundledBibleById } from './bible'
 import { remoteInfo, startServer, stopServer } from './server'
 import { downloadUpdate, getPendingUpdate, installUpdate } from './updates'
@@ -352,6 +354,18 @@ export function registerIpc(): void {
     win.focus()
     return true
   })
+  // Mensaje privado a la tarima (canal separado de la salida).
+  ipcMain.handle('stageMessage:get', () => getStageMessage())
+  ipcMain.handle('stageMessage:set', (_event, input: Partial<StageMessage>) => setStageMessage(input ?? {}))
+
+  // Ventana transparente (alpha) para OBS/vMix.
+  ipcMain.handle('alpha:show', (_event, style?: string) => {
+    createAlphaWindow(style === 'full' ? 'full' : 'lower')
+    return true
+  })
+  ipcMain.handle('alpha:close', () => closeAlphaWindow())
+  ipcMain.handle('alpha:open', () => isAlphaWindowOpen())
+
   ipcMain.handle('output:transparent', (_event, value: boolean) => {
     const data = getStore().get()
     if (!data) return
