@@ -337,6 +337,8 @@ export const DEFAULT_APP_DATA: AppData = {
   titleDesigns: SAMPLE_TITLE_DESIGNS,
   multitracks: [],
   multitrackShows: [],
+  mediaLibrary: [],
+  mediaPlaylists: [],
   activeBackgroundId: 'bg-aurora',
   logoPath: null,
   settings: {

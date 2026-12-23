@@ -106,6 +106,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
               ...stored,
               backgrounds: withDefaultBackgrounds(stored.backgrounds ?? []),
               titleDesigns: stored.titleDesigns ?? DEFAULT_APP_DATA.titleDesigns,
+              mediaLibrary: stored.mediaLibrary ?? [],
+              mediaPlaylists: stored.mediaPlaylists ?? [],
               settings: {
                 ...DEFAULT_APP_DATA.settings,
                 ...stored.settings,

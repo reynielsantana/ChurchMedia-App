@@ -250,6 +250,11 @@ export function registerIpc(): void {
   ipcMain.handle('media:pick', (event, kind: MediaKind) => pickMedia(kind, event))
   ipcMain.handle('media:pickMany', (event, kind: MediaKind) => pickMediaMany(kind, event))
   ipcMain.handle('presentation:import', (event) => pickPresentation(event))
+  // Importación por arrastre: el renderer manda los bytes del archivo soltado.
+  ipcMain.handle('media:importBuffer', (_event, name: string, data: ArrayBuffer) => {
+    const safe = String(name || 'media.bin').split(/[\\/]/).pop() ?? 'media.bin'
+    return { name: safe, url: writeMediaData(safe, data), size: data.byteLength }
+  })
 
   ipcMain.handle('bible:catalog', () => loadBibleCatalog())
   ipcMain.handle('bible:bundled', () => loadBundledBible())

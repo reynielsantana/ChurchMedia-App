@@ -40,6 +40,7 @@ declare global {
       storeSet: (data: AppData) => Promise<void>
       mediaPick: (kind: 'image' | 'video' | 'audio' | 'any') => Promise<PickedMedia | null>
       mediaPickMany: (kind: 'image' | 'video' | 'audio' | 'any') => Promise<PickedMedia[] | null>
+      mediaImportBuffer: (name: string, data: ArrayBuffer) => Promise<{ name: string; url: string; size: number }>
       presentationImport: () => Promise<PresentationImport | null>
       biblePick: () => Promise<BibleModule | null>
       bibleCatalog: () => Promise<BibleCatalogEntry[]>

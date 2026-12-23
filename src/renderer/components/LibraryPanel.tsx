@@ -49,7 +49,7 @@ export function LibraryPanel({ tab, onTabChange, onSend, onAdd, currentItemId, o
         <div className="min-h-0 flex-1">
           {tab === 'bible' && <BibleTab onSend={onSend} onAdd={onAdd} />}
           {tab === 'songs' && <SongsTab onSend={onSend} onAdd={onAdd} />}
-          {tab === 'media' && <MediaTab onAdd={onAdd} />}
+          {tab === 'media' && <MediaTab onAdd={onAdd} onSend={onSend} />}
           {tab === 'backgrounds' && <BackgroundsTab currentItemId={currentItemId} onAssign={onAssign} />}
         </div>
 

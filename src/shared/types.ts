@@ -555,6 +555,35 @@ export interface ScreensInfo {
   mainDisplayId: number | null
 }
 
+export type MediaAssetKind = 'image' | 'video' | 'audio'
+
+/** Archivo de la biblioteca multimedia (el archivo vive en userData/media). */
+export interface MediaAsset {
+  id: string
+  name: string
+  kind: MediaAssetKind
+  url: string
+  /** Miniatura JPEG (data URL pequeña) capturada del vídeo. */
+  thumb?: string
+  tags: string[]
+  favorite: boolean
+  /** Marcado como fondo (también existe en backgrounds). */
+  isBackground?: boolean
+  size?: number
+  durationMs?: number
+  /** Huella ligera para detectar duplicados: nombre+tamaño+muestra. */
+  fingerprint?: string
+  addedAt: number
+}
+
+/** Lista del culto: orden de multimedia para proyectar en secuencia. */
+export interface MediaPlaylist {
+  id: string
+  name: string
+  assetIds: string[]
+  updatedAt: number
+}
+
 export interface AppData {
   serviceTitle: string
   songs: Song[]
@@ -567,6 +596,9 @@ export interface AppData {
   multitracks: MultitrackProject[]
   /** Programas de multitrack (orden de canciones). */
   multitrackShows: MultitrackShow[]
+  /** Biblioteca multimedia y listas del culto. */
+  mediaLibrary: MediaAsset[]
+  mediaPlaylists: MediaPlaylist[]
   activeBackgroundId: string | null
   logoPath: string | null
   settings: Settings

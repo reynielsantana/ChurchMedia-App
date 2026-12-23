@@ -28,6 +28,7 @@ export interface ElectronApi {
   storeSet: (data: AppData) => Promise<void>
   mediaPick: (kind: 'image' | 'video' | 'audio' | 'any') => Promise<PickedMedia | null>
   mediaPickMany: (kind: 'image' | 'video' | 'audio' | 'any') => Promise<PickedMedia[] | null>
+  mediaImportBuffer: (name: string, data: ArrayBuffer) => Promise<{ name: string; url: string; size: number }>
   presentationImport: () => Promise<PresentationImport | null>
   biblePick: () => Promise<BibleModule | null>
   bibleCatalog: () => Promise<BibleCatalogEntry[]>
@@ -95,6 +96,7 @@ const api: ElectronApi = {
   storeSet: (data) => ipcRenderer.invoke('store:set', data),
   mediaPick: (kind) => ipcRenderer.invoke('media:pick', kind),
   mediaPickMany: (kind) => ipcRenderer.invoke('media:pickMany', kind),
+  mediaImportBuffer: (name, data) => ipcRenderer.invoke('media:importBuffer', name, data),
   presentationImport: () => ipcRenderer.invoke('presentation:import'),
   biblePick: () => ipcRenderer.invoke('bible:pick'),
   bibleCatalog: () => ipcRenderer.invoke('bible:catalog'),

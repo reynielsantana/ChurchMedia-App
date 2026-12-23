@@ -266,7 +266,7 @@ export function ControlApp() {
           <div className="min-h-0 min-w-0 flex-1 overflow-hidden rounded-lg border border-cab-700 bg-cab-900">
             {consoleWs === 'bible' && <BibleTab onSend={sendSlide} onAdd={addToService} />}
             {consoleWs === 'songs' && <SongsTab onSend={sendSlide} onAdd={addToService} />}
-            {consoleWs === 'media' && <MediaTab onAdd={addToService} />}
+            {consoleWs === 'media' && <MediaTab onAdd={addToService} onSend={sendSlide} />}
             {consoleWs === 'titles' && <TitlesTab onSend={sendSlide} onAdd={addToService} />}
             {multitrackMounted && (
               <div className={consoleWs === 'multitrack' ? 'h-full min-h-0 min-w-0' : 'hidden'}>
